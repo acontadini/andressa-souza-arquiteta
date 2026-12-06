@@ -1,0 +1,7 @@
+.git
+.env
+backups
+artifacts
+tests/ui/node_modules
+tests/ui/test-results
+tests/ui/playwright-report

@@ -1,0 +1,136 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-05 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "immich",
+    "immich_enabled",
+    "immich_url",
+    "immich_api_key",
+    "postiz",
+    "postiz_enabled",
+    "postiz_url",
+    "postiz_api_key",
+    "n8n",
+    "n8n_enabled",
+    "n8n_webhook_url",
+    "n8n_secret"
+  ],
+  "fields": [
+    {
+      "fieldname": "immich",
+      "fieldtype": "Section Break",
+      "label": "Immich"
+    },
+    {
+      "fieldname": "immich_enabled",
+      "fieldtype": "Check",
+      "label": "Ativar Immich",
+      "default": "0"
+    },
+    {
+      "fieldname": "immich_url",
+      "fieldtype": "Data",
+      "label": "URL do Immich",
+      "options": "URL",
+      "depends_on": "immich_enabled"
+    },
+    {
+      "fieldname": "immich_api_key",
+      "fieldtype": "Password",
+      "label": "Chave da API",
+      "depends_on": "immich_enabled"
+    },
+    {
+      "fieldname": "postiz",
+      "fieldtype": "Section Break",
+      "label": "Postiz"
+    },
+    {
+      "fieldname": "postiz_enabled",
+      "fieldtype": "Check",
+      "label": "Ativar Postiz",
+      "default": "0"
+    },
+    {
+      "fieldname": "postiz_url",
+      "fieldtype": "Data",
+      "label": "URL do Postiz",
+      "options": "URL",
+      "depends_on": "postiz_enabled"
+    },
+    {
+      "fieldname": "postiz_api_key",
+      "fieldtype": "Password",
+      "label": "Chave da API",
+      "depends_on": "postiz_enabled"
+    },
+    {
+      "fieldname": "n8n",
+      "fieldtype": "Section Break",
+      "label": "n8n"
+    },
+    {
+      "fieldname": "n8n_enabled",
+      "fieldtype": "Check",
+      "label": "Ativar n8n",
+      "default": "0"
+    },
+    {
+      "fieldname": "n8n_webhook_url",
+      "fieldtype": "Data",
+      "label": "URL do webhook",
+      "options": "URL",
+      "depends_on": "n8n_enabled"
+    },
+    {
+      "fieldname": "n8n_secret",
+      "fieldtype": "Password",
+      "label": "Segredo",
+      "depends_on": "n8n_enabled"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "issingle": 1,
+  "links": [],
+  "modified": "2026-12-05 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Andressa Studio",
+  "name": "Integracoes Andressa",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Andressa Operacional",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 0,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

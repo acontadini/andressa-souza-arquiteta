@@ -1,0 +1,11 @@
+ANDRESSA SOUZA ARQUITETA V1.0 — INSTALADOR CORRIGIDO
+
+Pré-requisito: Docker Desktop aberto.
+
+Salve andressa-souza-arquiteta-v1.0-corrigido.zip em Downloads e execute esta linha inteira no Windows PowerShell 5.1:
+
+$zip=Join-Path $HOME 'Downloads\andressa-souza-arquiteta-v1.0-corrigido.zip'; $tmp=Join-Path $env:TEMP 'andressa-v1-installer-corrigido'; if(Test-Path $tmp){Remove-Item $tmp -Recurse -Force}; Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force; & "$tmp\andressa-souza-arquiteta-v1.0\install.ps1"
+
+Acesso após validação: http://andressa-v1.localhost:8091/app/andressa-inicio
+
+O comando preserva a instalação anterior, o arquivo .env e quaisquer dados/volumes existentes da V1.

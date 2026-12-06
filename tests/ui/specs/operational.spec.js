@@ -1,0 +1,151 @@
+const { test, expect } = require('@playwright/test');
+
+const EMAIL = process.env.OPERATOR_EMAIL;
+const PASSWORD = process.env.OPERATOR_PASSWORD;
+
+async function login(page) {
+  const response = await page.request.post('/api/method/login', { form: { usr: EMAIL, pwd: PASSWORD } });
+  expect(response.ok()).toBeTruthy();
+}
+
+test.beforeEach(async ({ page }) => { await login(page); });
+
+test('Desk e Home carregam com menu estritamente operacional', async ({ page }) => {
+  const fatal = [];
+  page.on('pageerror', error => fatal.push(String(error)));
+  await page.goto('/app/andressa-inicio', { waitUntil: 'networkidle' });
+  await expect(page.locator('.asa-shell')).toBeVisible();
+  await expect(page.getByText('ANDRESSA SOUZA', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Seu escritório, em ordem.' })).toBeVisible();
+  const sidebar = page.locator('.asa-sidebar');
+  for (const label of ['Contatos','Propostas','Contratos','Clientes','Projetos','Tarefas','Agenda','Recebimentos','Contas a pagar','Banco de conteúdo','Publicações']) {
+    await expect(sidebar.getByText(label, { exact: true })).toHaveCount(1);
+  }
+  for (const legacy of ['Receitas','Despesas','Contas','Andressa Studio']) {
+    await expect(sidebar.getByText(legacy, { exact: true })).toHaveCount(0);
+  }
+  expect(fatal).toEqual([]);
+});
+
+test('Recebimentos abre e explica lembrete assistido', async ({ page }) => {
+  await page.goto('/app/andressa-recebimentos', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { name: 'Recebimentos', exact: true }).last()).toBeVisible();
+  await expect(page.getByText(/só são enviados quando você clica/i)).toBeVisible();
+  await expect(page.locator('th').filter({ hasText: 'Previsto' })).toBeVisible();
+  await expect(page.locator('th').filter({ hasText: 'Falta' })).toBeVisible();
+});
+
+test('Telas centrais abrem sem erro fatal', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  for (const route of ['/app/contato-andressa','/app/proposta-andressa','/app/contrato-andressa','/app/conta-a-pagar-andressa','/app/banco-de-conteudo','/app/publicacao-andressa']) {
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await expect(page.locator('body')).not.toContainText('Internal Server Error');
+    await expect(page.locator('body')).not.toContainText('Page Missing');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Layout permanece utilizável em viewport móvel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/app/andressa-inicio', { waitUntil: 'networkidle' });
+  await expect(page.locator('.asa-brand')).toBeVisible();
+  await expect(page.getByText('Novo contato', { exact: true }).first()).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(2);
+});
+
+test('Navegação contextual pelas áreas operacionais', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/app/andressa-inicio', { waitUntil: 'networkidle' });
+  await expect(page.locator('.asa-shell')).toBeVisible();
+  const logo = page.locator('.asa-brand img');
+  await expect(logo).toHaveAttribute('src', /andressa-logo\.svg/);
+
+  for (const [route, title] of [['/app/contato-andressa','Contatos'], ['/app/proposta-andressa','Propostas']]) {
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await expect(page.locator('.asa-context-nav')).toBeVisible();
+    await expect(page.locator('.asa-context-nav').getByRole('link', { name: 'Início' })).toBeVisible();
+    await expect(page.locator('.asa-context-nav')).toContainText(title);
+    await expect(page.locator('.asa-context-links')).toContainText('Comercial');
+    await page.locator('.asa-context-nav').getByRole('link', { name: 'Início' }).click();
+    await expect(page).toHaveURL(/andressa-inicio/);
+  }
+  await page.goto('/app/andressa-inicio', { waitUntil: 'networkidle' });
+  await page.locator('.asa-sidebar').getByRole('link', { name: 'Recebimentos' }).click();
+  await expect(page.getByRole('heading', { name: 'Recebimentos', exact: true }).last()).toBeVisible();
+  await page.locator('.asa-sidebar').getByRole('link', { name: 'Início' }).click();
+  await expect(page).toHaveURL(/andressa-inicio/);
+
+  expect(errors).toEqual([]);
+});
+
+test('Criar proposta salva rascunho vazio e reutiliza a proposta', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto('/app/contato-andressa/ASA-CONT-2026-00001', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.cur_frm && cur_frm.doc && cur_frm.doc.name === 'ASA-CONT-2026-00001');
+  const originalContactStatus = await page.evaluate(() => cur_frm.doc.status);
+  await page.getByRole('button', { name: 'Criar proposta' }).click({ timeout: 15000 });
+  await expect(page).toHaveURL(/proposta-andressa/);
+  await expect(page.locator('[data-fieldname="contact"] input')).toHaveValue('ASA-CONT-2026-00001');
+  await expect.poll(() => page.evaluate(() => cur_frm.doc.status)).toBe('Rascunho');
+  await expect(page.locator('.asa-contact-summary')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Salvar' })).toBeVisible();
+  const proposalName = await page.evaluate(() => cur_frm.doc.name);
+  await expect(page.locator('[data-fieldname="total_amount"] input')).toHaveValue(/^(|0(\.00)?)$/);
+  await expect(page.locator('[data-fieldname="total_amount"] input')).toBeEnabled();
+  await expect(page.locator('[data-fieldname="installments"] input')).toBeEnabled();
+  const requestedServices = [
+    'Levantamento e briefing', 'Estudo preliminar', 'Projeto arquitetônico',
+    'Imagens em 3D de fachada externa', 'Imagens em 3D dos ambientes selecionados',
+    'Pontos elétricos', 'Pontos hidráulicos', 'Projeto hidrossanitário',
+    'Escolha de pisos e revestimentos',
+    'Escolha de texturas e tecidos: cortinas, papel de parede, tapetes etc.',
+    'Projeto executivo de marcenaria', 'Detalhamento e entrega',
+  ];
+  expect(await page.evaluate(() => cur_frm.doc.scope.map(row => row.item_name))).toEqual(requestedServices);
+  const firstServiceCheck = page.locator('.asa-scope-picker input[type="checkbox"]').first();
+  await expect(firstServiceCheck).toBeVisible();
+  await firstServiceCheck.check();
+  await expect.poll(() => page.evaluate(() => cur_frm.doc.scope[0].included)).toBe(1);
+  await firstServiceCheck.uncheck();
+  await expect.poll(() => page.evaluate(() => cur_frm.doc.scope[0].included)).toBe(0);
+  // Testamos os controles sem salvar valores comerciais de ensaio.
+  const totalInput = page.locator('[data-fieldname="total_amount"] input');
+  const installmentsInput = page.locator('[data-fieldname="installments"] input');
+  await totalInput.fill('12345');
+  await totalInput.press('Tab');
+  await expect.poll(() => page.evaluate(() => Number(cur_frm.doc.total_amount))).toBe(12345);
+  await installmentsInput.fill('3');
+  await installmentsInput.press('Tab');
+  await expect.poll(() => page.evaluate(() => Number(cur_frm.doc.installments))).toBe(3);
+  await totalInput.fill('0');
+  await installmentsInput.fill('1');
+  const overlaps = await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll('.form-layout .frappe-control')].filter(el => el.offsetWidth && el.offsetHeight).map(el => el.getBoundingClientRect());
+    return boxes.some((a, i) => boxes.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4));
+  });
+  expect(overlaps).toBeFalsy();
+  const pdfResponsePromise = page.context().waitForEvent('response', response => response.url().includes('/api/method/frappe.utils.print_format.download_pdf'));
+  await page.getByRole('button', { name: 'Gerar PDF' }).click();
+  const pdfResponse = await pdfResponsePromise;
+  expect(pdfResponse.status()).toBe(200);
+  expect(pdfResponse.headers()['content-type']).toContain('application/pdf');
+  const sendResult = await page.evaluate(async (name) => {
+    try {
+      await frappe.call({ method: 'andressa_studio.api.commercial.mark_proposal_sent', args: { proposal: name } });
+      return 'sent';
+    } catch (error) { return String(error); }
+  }, proposalName);
+  expect(sendResult).not.toBe('sent');
+  await expect.poll(() => page.evaluate(() => cur_frm.doc.status)).toBe('Rascunho');
+
+  await page.goto('/app/contato-andressa/ASA-CONT-2026-00001', { waitUntil: 'networkidle' });
+  await expect.poll(() => page.evaluate(() => cur_frm.doc.status)).toBe(originalContactStatus);
+  await page.getByRole('button', { name: 'Criar proposta' }).click();
+  await expect(page).toHaveURL(new RegExp(proposalName));
+  expect(errors).toEqual([]);
+});

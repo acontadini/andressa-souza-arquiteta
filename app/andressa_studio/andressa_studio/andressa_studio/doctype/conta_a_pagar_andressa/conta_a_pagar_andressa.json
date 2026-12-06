@@ -1,0 +1,117 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-05 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "description",
+    "supplier_name",
+    "amount",
+    "due_date",
+    "status",
+    "paid_on",
+    "payment_attachment",
+    "notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "description",
+      "fieldtype": "Data",
+      "label": "Descrição",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_global_search": 1
+    },
+    {
+      "fieldname": "supplier_name",
+      "fieldtype": "Data",
+      "label": "Fornecedor",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "amount",
+      "fieldtype": "Currency",
+      "label": "Valor",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "due_date",
+      "fieldtype": "Date",
+      "label": "Vencimento",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Situação",
+      "options": "Pendente\nPaga\nCancelada",
+      "default": "Pendente",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "paid_on",
+      "fieldtype": "Date",
+      "label": "Pago em",
+      "depends_on": "eval:doc.status==\"Paga\"",
+      "mandatory_depends_on": "eval:doc.status==\"Paga\""
+    },
+    {
+      "fieldname": "payment_attachment",
+      "fieldtype": "Attach",
+      "label": "Comprovante"
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "Observações"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "issingle": 0,
+  "links": [],
+  "modified": "2026-12-05 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Andressa Studio",
+  "name": "Conta a Pagar Andressa",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Andressa Operacional",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 0,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1,
+  "autoname": "ASA-PAG-.YYYY.-.#####",
+  "title_field": "description",
+  "search_fields": "description,supplier_name"
+}

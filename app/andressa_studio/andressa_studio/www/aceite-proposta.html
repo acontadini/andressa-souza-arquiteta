@@ -1,0 +1,17 @@
+{% extends "templates/web.html" %}
+{% block title %}Aceite da proposta · Andressa Souza Arquiteta{% endblock %}
+{% block head_include %}
+<style>
+body{background:#f4f4f4;color:#171717}.asa-accept{max-width:760px;margin:56px auto;background:#fff;border:1px solid #ddd;border-radius:16px;padding:40px;box-shadow:0 18px 50px rgba(0,0,0,.08)}.asa-brand{display:flex;gap:12px;align-items:center;border-bottom:2px solid #111;padding-bottom:20px}.asa-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#111;color:#fff;font:24px Georgia}.asa-brand b,.asa-brand small{display:block;letter-spacing:.12em}.asa-brand small{font-size:9px;color:#666}.asa-accept h1{font:36px Georgia;margin:32px 0 8px}.asa-meta{color:#666}.asa-scope{padding:0;list-style:none}.asa-scope li{padding:10px 0;border-bottom:1px solid #eee}.asa-total{background:#f3f3f3;padding:18px;margin:24px 0}.asa-accept button{border:0;background:#111;color:#fff;padding:13px 18px;border-radius:8px;font-weight:700;cursor:pointer}.asa-accept button:disabled{opacity:.5}.asa-message{margin-top:18px;padding:12px;border-radius:8px;background:#f3f3f3}@media(max-width:700px){.asa-accept{margin:20px;padding:24px}}
+</style>
+{% endblock %}
+{% block page_content %}
+<div class="asa-accept"><div class="asa-brand"><span class="asa-mark">A</span><span><b>ANDRESSA SOUZA</b><small>ARQUITETA</small></span></div><div id="proposal"><p>Carregando proposta…</p></div></div>
+<script>
+const token = new URLSearchParams(location.search).get('token') || '';
+const root = document.getElementById('proposal');
+const esc = value => String(value ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(method,args){const res=await fetch('/api/method/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});const body=await res.json();if(!res.ok||body.exc)throw new Error('Não foi possível abrir esta proposta.');return body.message}
+(async()=>{try{const data=await api('andressa_studio.api.commercial.public_proposal',{token});root.innerHTML=`<h1>Proposta ${esc(data.name)}</h1><p class="asa-meta">Preparada para <b>${esc(data.client_name)}</b> · válida até ${esc(data.valid_until)}</p><div class="asa-total"><small>INVESTIMENTO</small><br><b>${new Intl.NumberFormat('pt-BR',{style:'currency',currency:data.currency||'BRL'}).format(data.total_amount)}</b></div><h3>Escopo incluído</h3><ul class="asa-scope">${data.scope.map(x=>`<li>✓ <b>${esc(x.item_name)}</b>${x.description?'<br><small>'+esc(x.description)+'</small>':''}</li>`).join('')}</ul>${data.status==='Aceita'?'<div class="asa-message">Esta proposta já foi aceita. Obrigada!</div>':'<button id="accept">Aceitar proposta</button><div class="asa-message" hidden></div>'}`;const button=document.getElementById('accept');if(button)button.onclick=async()=>{if(!confirm('Confirma o aceite desta proposta?'))return;button.disabled=true;try{await api('andressa_studio.api.commercial.accept_public_proposal',{token});button.remove();const msg=document.querySelector('.asa-message');msg.hidden=false;msg.textContent='Aceite registrado com sucesso. Obrigada!'}catch(e){button.disabled=false;alert(e.message)}}}catch(e){root.innerHTML='<h1>Link indisponível</h1><p>'+esc(e.message)+'</p>'}})();
+</script>
+{% endblock %}

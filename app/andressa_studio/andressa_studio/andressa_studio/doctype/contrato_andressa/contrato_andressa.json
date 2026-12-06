@@ -1,0 +1,283 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-05 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "proposal",
+    "contact",
+    "status",
+    "contratante",
+    "client_name",
+    "cpf",
+    "whatsapp",
+    "email",
+    "address_line",
+    "address_number",
+    "address_complement",
+    "district",
+    "city",
+    "state",
+    "postal_code",
+    "condicões_do_contrato",
+    "contract_date",
+    "service_start_date",
+    "contract_col",
+    "total_amount",
+    "entry_amount",
+    "installments",
+    "assinatura",
+    "signed_on",
+    "signed_contract_pdf",
+    "customer",
+    "financeiro_e_projeto",
+    "entry_invoice",
+    "entry_received",
+    "entry_balance",
+    "project",
+    "reminder_completed_on"
+  ],
+  "fields": [
+    {
+      "fieldname": "proposal",
+      "fieldtype": "Link",
+      "label": "Proposta",
+      "options": "Proposta Andressa",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_global_search": 1
+    },
+    {
+      "fieldname": "contact",
+      "fieldtype": "Link",
+      "label": "Contato",
+      "options": "Contato Andressa",
+      "reqd": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Situação",
+      "options": "Rascunho\nGerado\nEnviado\nAguardando assinatura\nAssinado\nAguardando entrada\nEntrada quitada\nProjeto iniciado",
+      "default": "Rascunho",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "contratante",
+      "fieldtype": "Section Break",
+      "label": "Contratante"
+    },
+    {
+      "fieldname": "client_name",
+      "fieldtype": "Data",
+      "label": "Nome completo",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "cpf",
+      "fieldtype": "Data",
+      "label": "CPF",
+      "reqd": 1
+    },
+    {
+      "fieldname": "whatsapp",
+      "fieldtype": "Data",
+      "label": "WhatsApp",
+      "reqd": 1
+    },
+    {
+      "fieldname": "email",
+      "fieldtype": "Data",
+      "label": "E-mail",
+      "options": "Email"
+    },
+    {
+      "fieldname": "address_line",
+      "fieldtype": "Data",
+      "label": "Endereço",
+      "reqd": 1
+    },
+    {
+      "fieldname": "address_number",
+      "fieldtype": "Data",
+      "label": "Número",
+      "reqd": 1
+    },
+    {
+      "fieldname": "address_complement",
+      "fieldtype": "Data",
+      "label": "Complemento"
+    },
+    {
+      "fieldname": "district",
+      "fieldtype": "Data",
+      "label": "Bairro"
+    },
+    {
+      "fieldname": "city",
+      "fieldtype": "Data",
+      "label": "Cidade",
+      "reqd": 1
+    },
+    {
+      "fieldname": "state",
+      "fieldtype": "Data",
+      "label": "UF"
+    },
+    {
+      "fieldname": "postal_code",
+      "fieldtype": "Data",
+      "label": "CEP"
+    },
+    {
+      "fieldname": "condicões_do_contrato",
+      "fieldtype": "Section Break",
+      "label": "Condições do contrato"
+    },
+    {
+      "fieldname": "contract_date",
+      "fieldtype": "Date",
+      "label": "Data do contrato",
+      "default": "Today",
+      "reqd": 1
+    },
+    {
+      "fieldname": "service_start_date",
+      "fieldtype": "Date",
+      "label": "Início previsto"
+    },
+    {
+      "fieldname": "contract_col",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "total_amount",
+      "fieldtype": "Currency",
+      "label": "Valor total",
+      "reqd": 1
+    },
+    {
+      "fieldname": "entry_amount",
+      "fieldtype": "Currency",
+      "label": "Valor da entrada",
+      "reqd": 1
+    },
+    {
+      "fieldname": "installments",
+      "fieldtype": "Table",
+      "label": "Parcelas",
+      "options": "Parcela Contrato",
+      "reqd": 1
+    },
+    {
+      "fieldname": "assinatura",
+      "fieldtype": "Section Break",
+      "label": "Assinatura"
+    },
+    {
+      "fieldname": "signed_on",
+      "fieldtype": "Date",
+      "label": "Assinado em",
+      "read_only": 1
+    },
+    {
+      "fieldname": "signed_contract_pdf",
+      "fieldtype": "Attach",
+      "label": "Contrato assinado",
+      "read_only": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "label": "Cliente",
+      "options": "Customer",
+      "read_only": 1
+    },
+    {
+      "fieldname": "financeiro_e_projeto",
+      "fieldtype": "Section Break",
+      "label": "Financeiro e projeto"
+    },
+    {
+      "fieldname": "entry_invoice",
+      "fieldtype": "Link",
+      "label": "Fatura da entrada",
+      "options": "Sales Invoice",
+      "read_only": 1
+    },
+    {
+      "fieldname": "entry_received",
+      "fieldtype": "Currency",
+      "label": "Entrada recebida",
+      "read_only": 1,
+      "default": "0"
+    },
+    {
+      "fieldname": "entry_balance",
+      "fieldtype": "Currency",
+      "label": "Saldo da entrada",
+      "read_only": 1,
+      "default": "0"
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "label": "Projeto",
+      "options": "Project",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reminder_completed_on",
+      "fieldtype": "Date",
+      "label": "Lembrete concluído em",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "issingle": 0,
+  "links": [],
+  "modified": "2026-12-05 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Andressa Studio",
+  "name": "Contrato Andressa",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Andressa Operacional",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 0,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1,
+  "autoname": "ASA-CT-.YYYY.-.#####",
+  "title_field": "client_name",
+  "search_fields": "client_name,cpf,proposal,status"
+}

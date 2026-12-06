@@ -1,0 +1,8 @@
+{
+  "name": "andressa-v1-ui-tests",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "@playwright/test": "1.51.1"
+  }
+}

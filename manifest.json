@@ -1,0 +1,463 @@
+{
+  "product": "Andressa Souza Arquiteta",
+  "version": "1.0.0",
+  "installer_revision": "1.0.0-corrigido.1",
+  "release_date": "2026-12-05",
+  "baseline": "clean-single-source",
+  "erpnext_image": "frappe/erpnext:v15.128.0",
+  "isolation": {
+    "compose_project": "andressa_v1",
+    "site": "andressa-v1.localhost",
+    "port": 8091,
+    "preserves_previous_installation": true,
+    "preserves_existing_v1_volumes": true
+  },
+  "business_database_seed": {
+    "contacts": 0,
+    "proposals": 0,
+    "contracts": 0,
+    "clients": 0,
+    "receipts": 0,
+    "projects": 0,
+    "content": 0
+  },
+  "optional_integrations": [
+    "Immich",
+    "Postiz",
+    "n8n"
+  ],
+  "tests": {
+    "static_and_unit": 15,
+    "browser_suite": "6/6 passed: tests/ui/specs/operational.spec.js (Chromium)",
+    "install_gate": true,
+    "powershell_5_1_compatibility": "PowerShell 5.1 parser passed: install.ps1, verify.ps1, backup.ps1, rollback.ps1",
+    "docker_end_to_end": "passed: image build, preserved V1 install/migration, Frappe smoke and Chromium UI tests"
+  },
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 99,
+      "sha256": "873242dd93f7554e8fe55da412707a4cd77888c5a4c7a72dd578f53016a71128"
+    },
+    {
+      "path": ".env.example",
+      "bytes": 337,
+      "sha256": "eafe7f4b4d5962a66598419f9fa1cc4634c4240d8bef396e2e1aac878385eeb2"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 119,
+      "sha256": "d5f0307526129894c0dabe6dc1220659215757544fba43ea090332de5188160a"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1164,
+      "sha256": "3dcd01c93867ede26cf0acef56e5ec8a6905cb50f01bec75f2ead9fef764954f"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 574,
+      "sha256": "4cadbb9d25bc7a221e9f31615407899ceddf7889ca5d45ce6add4714817e97a9"
+    },
+    {
+      "path": "INSTALAR-UMA-LINHA.txt",
+      "bytes": 707,
+      "sha256": "33c165d53e575436b5529012b24691ab69e4c4545890a1c7868d9f4b8cd0146f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5639,
+      "sha256": "8349053c8313b71ab27d1a93950e25e979d41a59fa3d3d362c6790d5180bb681"
+    },
+    {
+      "path": "TEST_REPORT.md",
+      "bytes": 2356,
+      "sha256": "15b0ce1600d43ccd16054d4832d7d224ca5f18ea5dfce2b853ceadf06c746892"
+    },
+    {
+      "path": "VERSION",
+      "bytes": 18,
+      "sha256": "d508fde178c83341eec03603f91ea455e718b709c4073d1ea0c18602a582ef49"
+    },
+    {
+      "path": "app/andressa_studio/MANIFEST.in",
+      "bytes": 99,
+      "sha256": "e66ecff46d8ed47f3051b99a80c00c31d83b52185c5dea7c709a010e16c1a33d"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/__init__.py",
+      "bytes": 22,
+      "sha256": "27e8febb48ada44153ea2add9969a2c50a9831a74d9755fdd53c549a888b1cc2"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/__init__.py",
+      "bytes": 49,
+      "sha256": "cab2a3d46a54d8c9066e88f3c046fc5afa44f35e6b1a8eae1e6e8a89b8af0d43"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/banco_de_conteudo/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/banco_de_conteudo/banco_de_conteudo.json",
+      "bytes": 2219,
+      "sha256": "cf6fbeb0c4fa1b2f0e9c6860309d10b132c41a0faffc011cf4e7fb8f594c6385"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/banco_de_conteudo/banco_de_conteudo.py",
+      "bytes": 86,
+      "sha256": "c53d0e1d188ef3e91900c04a45a643eaa4c66971c0483ccada8dfd2d5171aea5"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/conta_a_pagar_andressa/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/conta_a_pagar_andressa/conta_a_pagar_andressa.json",
+      "bytes": 2482,
+      "sha256": "ead2164e6bd0865bee1da9fb1bb6ac9622367ab5f5b74782f1592e7f17e8d79b"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/conta_a_pagar_andressa/conta_a_pagar_andressa.py",
+      "bytes": 288,
+      "sha256": "c4453d9367e20c072a071ae6f92756cc5748dfe2418db91782dc9c6595b78f3d"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/contato_andressa/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/contato_andressa/contato_andressa.json",
+      "bytes": 2841,
+      "sha256": "ca16b07a8497c3fa4d8a15f3b56df27402d2e0ea2b6bb9ab4d47c6cd90696e7c"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/contato_andressa/contato_andressa.py",
+      "bytes": 86,
+      "sha256": "2a327be928316ccbd7de04f3c33fe8c0bf304893d8d70e038bc3e5344c381567"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/contrato_andressa/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/contrato_andressa/contrato_andressa.json",
+      "bytes": 6063,
+      "sha256": "0d83a90bd5c1036f19a3cf476ba4d985d99c9f358e00ba6fb7f75fb2bd40116b"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/contrato_andressa/contrato_andressa.py",
+      "bytes": 2503,
+      "sha256": "a6d466e6bece4d0ad8b902deff608452396daa4ecdc46551e98c39f75a7be363"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/integracoes_andressa/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/integracoes_andressa/integracoes_andressa.json",
+      "bytes": 2851,
+      "sha256": "63ae3c612648c6112937bd0f69b031fbc57835baeac1d8a2ffc4a7682f8160b0"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/integracoes_andressa/integracoes_andressa.py",
+      "bytes": 90,
+      "sha256": "8ccf2565977414c01e0c3ab5be0813e808dc0651e300d5847bf45bcd77f3039e"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/item_escopo_proposta/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/item_escopo_proposta/item_escopo_proposta.json",
+      "bytes": 1055,
+      "sha256": "17b184b7522074b017ddf2dc21c998c54443f382a1d74df8f92617aabb555c4d"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/item_escopo_proposta/item_escopo_proposta.py",
+      "bytes": 89,
+      "sha256": "b3d3f7f162667e90cc0c9a7c72e767c82bbe8a78c8a005ea21d1cf605c5ee6ce"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/parcela_contrato/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/parcela_contrato/parcela_contrato.json",
+      "bytes": 1613,
+      "sha256": "002583dd262339289ce41a6169bfccc1db1e02490174ab70bc600504d24f8c13"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/parcela_contrato/parcela_contrato.py",
+      "bytes": 86,
+      "sha256": "fc519b488569f064ecbd6fc1cbf52ef7cfa4a50dd7e60ecff6826356a02cd26b"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/proposta_andressa/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/proposta_andressa/proposta_andressa.json",
+      "bytes": 3774,
+      "sha256": "5e6d4271db3a3fe667bf27e9d93cb1e614371d21871aee5d3abeef6026344c3c"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/proposta_andressa/proposta_andressa.py",
+      "bytes": 1740,
+      "sha256": "285d115d1020c469d46bbc5f8cc2ed89a966e997a2b0c41859f58db108334e3c"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/publicacao_andressa/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/publicacao_andressa/publicacao_andressa.json",
+      "bytes": 2473,
+      "sha256": "a0e3b110d3efb357e48a150f0a881eaed722ac1615e6ae9bf8c5f6ae32ebee87"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/doctype/publicacao_andressa/publicacao_andressa.py",
+      "bytes": 89,
+      "sha256": "303e06243b86d1f8ceffb33c9195fc45e907a46d08eb0df42f2652affeba74fe"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_clientes/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_clientes/andressa_clientes.js",
+      "bytes": 1107,
+      "sha256": "d08fdf7ef9008b29ffd5ba5e5c6c30b7b5a300b7e55064220b27a7b245a7475c"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_clientes/andressa_clientes.json",
+      "bytes": 532,
+      "sha256": "f5d2a744a08e9a57105254a9a66604e033a4c1d35d43a2388eb55a3c6aae99bc"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_inicio/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_inicio/andressa_inicio.js",
+      "bytes": 4101,
+      "sha256": "0272dda81bb3fee36c3a42148379620c17783bfca61cc591599463b56c81329e"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_inicio/andressa_inicio.json",
+      "bytes": 544,
+      "sha256": "4fac9c80687a39ea88576e830f51432c1a3a840024778d2b3d654edb07805f98"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_recebimentos/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_recebimentos/andressa_recebimentos.js",
+      "bytes": 1644,
+      "sha256": "44cb78597284461557ee06ca9bfc0a8e8d82eca8ca55809befdbb3a94790b77b"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/andressa_studio/page/andressa_recebimentos/andressa_recebimentos.json",
+      "bytes": 544,
+      "sha256": "6ad6b3a05b7f33e58fd36d0f6a7e6ab9ed4c7e0bbb58a3f0b4e3584773c43703"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/api/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/api/commercial.py",
+      "bytes": 9306,
+      "sha256": "54cf56e943d8a13283564d6c797886cae6e8bd27e21fa511eecdbb2568dc493a"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/api/dashboard.py",
+      "bytes": 1582,
+      "sha256": "580144690a777e47e778a345e6fefb173037cc57c31137241b83f1ac2702db08"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/api/financial.py",
+      "bytes": 5863,
+      "sha256": "a052b1a8704f0798c8c4a6f3f4a90a9149f6e0f90c1ba9493b732cd4d5a4822a"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/config/desktop.py",
+      "bytes": 240,
+      "sha256": "06d7ad14c0b6e147c50114c0d1b9d25192494ac34468911b3963a2a754f099b7"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/domain.py",
+      "bytes": 1370,
+      "sha256": "685d105442adc0af39ff1bae9c54f147790440e5c211f0df4acc2d79b6ea19ec"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/hooks.py",
+      "bytes": 1108,
+      "sha256": "4913e76b90fd73fb6f761d8a9ac79544e7baa88b6eb608ecab66adaca39ce439"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/modules.txt",
+      "bytes": 16,
+      "sha256": "038e93c7d1aee833ff6bc7b0ee93f61e2b885766a199eeda1b59d83ca0ff8f20"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/patches.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/public/css/andressa.css",
+      "bytes": 9289,
+      "sha256": "ab1075024df20711a4dda4a26d608411764b47b6a93422a5b113e6f97b5b6d6a"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/public/images/andressa-logo.svg",
+      "bytes": 699,
+      "sha256": "91fa283d0725d8529acab4fdab7867c5fc9a2ec4d38daca6cabb196f51efa291"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/public/js/andressa_app.js",
+      "bytes": 11906,
+      "sha256": "701edc49326b564b6625b8b7e4e0cacddafc172acaff25f820e41671590c5b92"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/public/js/proposta_andressa.js",
+      "bytes": 1185,
+      "sha256": "a43a709317d23adac0f88e617588a19eea3bfccfb958c3400cf081e183d933a7"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/setup/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/setup/provision.py",
+      "bytes": 9400,
+      "sha256": "88e3bc7b3393a14efc29fe399aee3272d50539bbd4f8650b4917aaadedf78073"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/tests/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/tests/smoke.py",
+      "bytes": 1457,
+      "sha256": "37c002ed8725b4229ad976c3dd9b473eb63c460ccde9d02e4a1f3ea5f6c04c9a"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/www/aceite-proposta.html",
+      "bytes": 3340,
+      "sha256": "30fdfba87460f66bca51de78a2643ca7b5460397cfc63ba4dce981464ca9717a"
+    },
+    {
+      "path": "app/andressa_studio/andressa_studio/www/aceite_proposta.py",
+      "bytes": 209,
+      "sha256": "4afb9838df634f39feb1d21e0387c07e7a763009e0c0455412ee71554812ec39"
+    },
+    {
+      "path": "app/andressa_studio/pyproject.toml",
+      "bytes": 370,
+      "sha256": "b2f25c8d12e9c443f424c593fc921682cba3d7f1c571c8bfe71c72793f4da048"
+    },
+    {
+      "path": "app/andressa_studio/setup.py",
+      "bytes": 144,
+      "sha256": "4019e51bccaabe5486eec460ffe0f40597db08dde2fe1dee32cb2bb914d3b385"
+    },
+    {
+      "path": "assets/andressa-logo.svg",
+      "bytes": 699,
+      "sha256": "91fa283d0725d8529acab4fdab7867c5fc9a2ec4d38daca6cabb196f51efa291"
+    },
+    {
+      "path": "backup.ps1",
+      "bytes": 1889,
+      "sha256": "34f478ef4e06dd2d6894fe6116ee31a16f504d2c085646caa7c174e7eb7d2de2"
+    },
+    {
+      "path": "compose.yaml",
+      "bytes": 6030,
+      "sha256": "ef547585f1efb5cd6a7037cc637e3eabc19678040f0989b0816d3771ead73610"
+    },
+    {
+      "path": "docs/ARQUITETURA.md",
+      "bytes": 1966,
+      "sha256": "b164dcfe38c2873408a15d21c7eb3530018a310c12bd221ae28c30f69742b2dd"
+    },
+    {
+      "path": "docs/CRITERIOS_DE_ACEITE.md",
+      "bytes": 1914,
+      "sha256": "7adedccbca225cb070be9b231d09889e6437795d91c4b5d2789656a54e1e310a"
+    },
+    {
+      "path": "install.ps1",
+      "bytes": 7661,
+      "sha256": "3fe22d7ab5c4112d1a3fccdce301e51b4aa8274c13abcb9ca24b0b0107f3c9c6"
+    },
+    {
+      "path": "rollback.ps1",
+      "bytes": 2731,
+      "sha256": "388962bb3aab70eb3fa2193a006a6a8ce270870b48c5a28029efa55bb5feeb61"
+    },
+    {
+      "path": "tests/preview/index.html",
+      "bytes": 3470,
+      "sha256": "78bfdd1b7011907a2c4330b189856f18544ded290f71d520761079adcdeab9b0"
+    },
+    {
+      "path": "tests/render_preview.py",
+      "bytes": 1378,
+      "sha256": "3fdd38598de1deb85c63aa5fa3016a45b7a9b59099badee62f971f09549df0f3"
+    },
+    {
+      "path": "tests/test_domain.py",
+      "bytes": 1269,
+      "sha256": "0cdd87b7ce4616f0ecf6e49ad354c3cc947dd7046a2deb4dbd7608ebca3ff288"
+    },
+    {
+      "path": "tests/test_installer.py",
+      "bytes": 1983,
+      "sha256": "0218941c30d1b9631a9528c7800541eb1c2d76cad3648d2e7086644d6b79b4cf"
+    },
+    {
+      "path": "tests/test_static.py",
+      "bytes": 2384,
+      "sha256": "40f05943c9478ac63761b9d3d5d8efe15cd2337d9e932c512cfe7eef057f86b3"
+    },
+    {
+      "path": "tests/ui/package.json",
+      "bytes": 139,
+      "sha256": "e0e84acd30c3a8b383e4b3631702253024dda6d257a9d0c4e5c19485030d549e"
+    },
+    {
+      "path": "tests/ui/playwright.config.js",
+      "bytes": 454,
+      "sha256": "465f17e909881acbfcdbe65741ff4edc3b5cb013b846a4c5da8a776e8b00b3c2"
+    },
+    {
+      "path": "tests/ui/specs/operational.spec.js",
+      "bytes": 7062,
+      "sha256": "80da505b62eb8d8d1cbd9b9fbbdd47ef9d13c7eecba1f6b0daf9f98ff41f15a3"
+    },
+    {
+      "path": "verify.ps1",
+      "bytes": 1351,
+      "sha256": "378f9e18b21b31bb6076440775e60bd594201cd8c3c6ed36c16eeaff6e2ade72"
+    }
+  ]
+}

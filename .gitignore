@@ -1,0 +1,67 @@
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.secret
+secrets/
+credentials*.json
+
+# Estado de instalação e logs
+.install-state.json
+logs/
+*.log
+
+# Bancos de dados, dumps e volumes
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+*.dump
+*.rdb
+volumes/
+db-data*/
+sites/*/site_config.json
+sites/*/private/
+sites/*/public/
+
+# Backups, artifacts e pacotes
+backups/
+artifacts/
+*.bak
+*.tar
+*.tar.gz
+*.zip
+
+# Arquivos temporários e caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Dados pessoais e exportações de clientes
+client-data/
+clientes/
+dados-clientes/
+exports/
+*.csv
+*.xlsx
+
+# Testes UI (dependências e saídas geradas)
+tests/ui/node_modules/
+tests/ui/test-results/
+tests/ui/playwright-report/
+

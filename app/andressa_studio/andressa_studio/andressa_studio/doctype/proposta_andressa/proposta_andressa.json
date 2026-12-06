@@ -1,0 +1,198 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-05 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "dados_do_cliente",
+    "contact",
+    "contact_summary",
+    "status",
+    "escopo",
+    "scope_picker",
+    "scope",
+    "condicões",
+    "total_amount",
+    "installments",
+    "prazos_projeto",
+    "proposal_date",
+    "valid_until",
+    "estimated_days",
+    "acceptance_token",
+    "accepted_at",
+    "accepted_ip",
+    "contract"
+  ],
+  "fields": [
+    {
+      "fieldname": "contact",
+      "fieldtype": "Link",
+      "label": "Cliente",
+      "options": "Contato Andressa",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_global_search": 1
+    },
+    {
+      "fieldname": "contact_summary",
+      "fieldtype": "HTML",
+      "label": "Dados do cliente"
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Situação",
+      "options": "Rascunho\nEnviada\nAceita\nRecusada\nContrato preparado",
+      "default": "Rascunho",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "condicões",
+      "fieldtype": "Section Break",
+      "label": "Valor e condições"
+    },
+    {
+      "fieldname": "proposal_date",
+      "fieldtype": "Date",
+      "label": "Data da proposta",
+      "default": "Today",
+      "reqd": 1
+    },
+    {
+      "fieldname": "valid_until",
+      "fieldtype": "Date",
+      "label": "Validade da proposta",
+      "reqd": 1
+    },
+    {
+      "fieldname": "terms_col",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "total_amount",
+      "fieldtype": "Currency",
+      "label": "Valor total",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "installments",
+      "fieldtype": "Int",
+      "label": "Condição de pagamento (parcelas)",
+      "default": "1",
+      "reqd": 1
+    },
+    {
+      "fieldname": "estimated_days",
+      "fieldtype": "Int",
+      "label": "Prazo estimado (dias)"
+    },
+    {
+      "fieldname": "escopo",
+      "fieldtype": "Section Break",
+      "label": "Serviços selecionados"
+    },
+    {
+      "fieldname": "scope_picker",
+      "fieldtype": "HTML",
+      "label": "Servi?os selecion?veis"
+    },
+    {
+      "fieldname": "scope",
+      "fieldtype": "Table",
+      "label": "Serviços selecionados (marque cada item)",
+      "options": "Item Escopo Proposta",
+      "reqd": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "aceite",
+      "fieldtype": "Section Break",
+      "label": "Aceite"
+    },
+    {
+      "fieldname": "acceptance_token",
+      "fieldtype": "Data",
+      "label": "Token de aceite",
+      "hidden": 1,
+      "unique": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "accepted_at",
+      "fieldtype": "Datetime",
+      "label": "Aceita em",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "accepted_ip",
+      "fieldtype": "Data",
+      "label": "IP do aceite",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "contract",
+      "fieldtype": "Link",
+      "label": "Contrato",
+      "options": "Contrato Andressa",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "dados_do_cliente",
+      "fieldtype": "Section Break",
+      "label": "Dados do cliente"
+    },
+    {
+      "fieldname": "prazos_projeto",
+      "fieldtype": "Section Break",
+      "label": "Prazos"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "issingle": 0,
+  "links": [],
+  "modified": "2026-12-05 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Andressa Studio",
+  "name": "Proposta Andressa",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Andressa Operacional",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 0,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1,
+  "autoname": "ASA-PROP-.YYYY.-.#####",
+  "search_fields": "contact,status"
+}
