@@ -1,0 +1,374 @@
+{% set ctx = build_proposal_context(doc) %}
+<style>
+  .print-format {
+    margin-top: 0mm;
+    margin-bottom: 0mm;
+    margin-left: 0mm;
+    margin-right: 0mm;
+    page-size: A4;
+    orientation: Landscape;
+    padding: 0;
+  }
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ffffff; color: #171717; font-family: Arial, Helvetica, sans-serif; }
+  .print-format-gutter { padding: 0 !important; margin: 0 !important; }
+  .asa-proposal-doc { width: 297mm; margin: 0 auto; background: #ffffff; color: #171717; font-family: Arial, Helvetica, sans-serif; }
+  .asa-page { width: 297mm; height: 209mm; position: relative; overflow: hidden; page-break-after: always; background: #ffffff; padding: 17mm 22mm 15mm; }
+  .asa-page:last-child { page-break-after: auto; }
+  .asa-page.is-dark { background: #111111; color: #ffffff; }
+  .asa-page.is-soft { background: #f4f4f4; color: #171717; }
+  .asa-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; margin-bottom: 5mm; }
+  .is-dark .asa-eyebrow { color: #b8b8b8; }
+  .asa-page h1, .asa-page h2, .asa-page h3, .asa-page p { margin-top: 0; }
+  .asa-page h1 { font-family: Georgia, "Times New Roman", serif; font-size: 28pt; line-height: 1.1; font-weight: 400; margin-bottom: 5mm; }
+  .asa-page h2 { font-family: Georgia, "Times New Roman", serif; font-size: 20pt; line-height: 1.18; font-weight: 400; margin-bottom: 4mm; color: #111111; }
+  .is-dark h2 { color: #ffffff; }
+  .asa-page h3 { font-size: 9pt; text-transform: uppercase; letter-spacing: .9pt; font-weight: 700; margin-bottom: 3mm; color: #222222; }
+  .is-dark h3 { color: #e5e5e5; }
+  .asa-page p { font-size: 9.5pt; line-height: 1.52; }
+  .asa-muted { color: #555555; }
+  .is-dark .asa-muted { color: #cfcfcf; }
+  .asa-draft-banner { display: inline-block; background: #ffffff; color: #111111; border: 1px solid #111111; padding: 2.5mm 4.5mm; font-size: 7.5pt; font-weight: 700; letter-spacing: .8pt; text-transform: uppercase; margin-bottom: 5mm; }
+  .asa-draft-strip { background: #111111; color: #ffffff; padding: 2.5mm 5mm; font-size: 7.5pt; font-weight: 700; letter-spacing: .7pt; text-transform: uppercase; margin-bottom: 4mm; }
+  .asa-footer { position: absolute; left: 22mm; right: 22mm; bottom: 8mm; display: table; width: 253mm; font-size: 7pt; letter-spacing: .5pt; color: #6e6e6e; border-top: 1px solid #dcdcdc; padding-top: 2.5mm; }
+  .asa-footer span { display: table-cell; }
+  .asa-footer span:last-child { text-align: right; }
+  .is-dark .asa-footer { color: #a8a8a8; border-top-color: #333333; }
+  .asa-card { background: #ffffff; border: 1px solid #d4d4d4; padding: 5.5mm 6.5mm; }
+  .is-soft .asa-card { background: #ffffff; }
+  .asa-dark-card { background: #111111; color: #ffffff; padding: 6.5mm 7.5mm; }
+  .asa-grid-4 { display: table; width: 100%; border-spacing: 4mm 0; table-layout: fixed; margin: 5mm 0 6mm; }
+  .asa-grid-4 > div { display: table-cell; vertical-align: top; }
+  .asa-label { color: #666666; text-transform: uppercase; letter-spacing: .9pt; font-size: 7pt; font-weight: 700; margin-bottom: 1.8mm; }
+  .asa-value { font-size: 9.8pt; line-height: 1.35; font-weight: 700; color: #111111; }
+  ul.asa-clean { margin: 0; padding: 0; list-style: none; }
+  ul.asa-clean li { position: relative; padding-left: 5mm; margin: 0 0 2.8mm; font-size: 9pt; line-height: 1.38; }
+  ul.asa-clean li:before { content: ""; position: absolute; left: 0; top: 4.5pt; width: 1.8mm; height: 1.8mm; background: #111111; }
+  .asa-dark-card ul.asa-clean li:before { background: #ffffff; }
+
+  /* Cover */
+  .asa-cover { padding: 0; }
+  .asa-cover-brand { position: absolute; left: 0; top: 0; width: 48%; height: 209mm; background: #e8e8e8; border-right: 1px solid #c6c6c6; padding: 24mm 18mm; text-align: center; }
+  .asa-cover-logo-box { width: 100%; height: 161mm; display: table; }
+  .asa-cover-logo-cell { display: table-cell; vertical-align: middle; text-align: center; }
+  .asa-cover-logo-cell img { max-width: 96mm; max-height: 112mm; width: auto; height: auto; }
+  .asa-cover-copy { position: absolute; right: 0; top: 0; width: 52%; height: 209mm; background: #111111; color: #ffffff; padding: 34mm 24mm 22mm; }
+  .asa-cover-copy h1 { font-size: 29pt; color: #ffffff; margin-bottom: 4mm; }
+  .asa-cover-copy h2 { font-size: 16pt; color: #e4e4e4; margin-bottom: 5mm; }
+  .asa-cover-client { font-size: 10.5pt; color: #cccccc; margin-bottom: 6mm; }
+  .asa-cover-meta { position: absolute; left: 24mm; right: 24mm; bottom: 20mm; border-top: 1px solid #363636; padding-top: 4.5mm; font-size: 8.5pt; line-height: 1.75; color: #cccccc; }
+
+  /* About */
+  .asa-portrait-grid { position: relative; float: left; width: 96mm; height: 140mm; }
+  .asa-portrait-slot { position: absolute; background-color: #e5e5e5; background-repeat: no-repeat; background-size: cover; background-position: center top; border: 1px solid #d4d4d4; }
+  .asa-portrait-1 { left: 0; top: 0; width: 55mm; height: 140mm; }
+  .asa-portrait-2 { right: 0; top: 0; width: 37mm; height: 68mm; }
+  .asa-portrait-3 { right: 0; bottom: 0; width: 37mm; height: 68mm; }
+  .asa-about-copy { margin-left: 108mm; padding-top: 4mm; }
+  .asa-about-copy p { font-size: 9.4pt; margin-bottom: 3.5mm; }
+  .asa-signature { font-size: 8pt; font-weight: 700; letter-spacing: 1pt; text-transform: uppercase; margin-top: 6mm; color: #111111; border-top: 1px solid #d4d4d4; padding-top: 3.5mm; }
+
+  /* Project & Priorities */
+  .asa-priorities { padding: 6mm 7mm 4mm; }
+  .asa-priorities ul { font-size: 0; }
+  .asa-priorities ul li { display: inline-block; width: 48.5%; vertical-align: top; font-size: 9pt; margin-right: 1.5%; }
+
+  /* Scope */
+  .asa-scope-list { margin-top: 4mm; font-size: 0; }
+  .asa-scope-item { display: inline-block; width: 48.5%; vertical-align: top; margin: 0 3% 3mm 0; padding: 3.2mm 4.5mm; border: 1px solid #d4d4d4; background: #fafafa; font-size: 9pt; }
+  .asa-scope-item:nth-child(2n) { margin-right: 0; }
+  .asa-scope-num { display: inline-block; width: 7mm; font-size: 7.5pt; font-weight: 700; color: #666666; }
+  .asa-scope-name { font-weight: 700; color: #111111; }
+  .asa-scope-desc { display: block; margin-left: 7mm; margin-top: 1mm; font-size: 8pt; color: #555555; }
+
+  /* Timeline */
+  .asa-timeline { display: table; width: 100%; table-layout: fixed; border-spacing: 6mm 0; margin-top: 9mm; }
+  .asa-timeline > div { display: table-cell; vertical-align: top; background: #ffffff; border: 1px solid #d4d4d4; padding: 5mm; }
+  .asa-step-num { width: 8.5mm; height: 8.5mm; line-height: 8.5mm; text-align: center; background: #111111; color: #ffffff; font-size: 7.5pt; font-weight: 700; margin-bottom: 4mm; }
+  .asa-timeline h3 { font-size: 9.2pt; text-transform: none; letter-spacing: 0; color: #111111; margin-bottom: 2mm; }
+  .asa-timeline p { font-size: 8.2pt; line-height: 1.45; color: #555555; margin-bottom: 0; }
+  .asa-deadline-box { position: absolute; left: 22mm; right: 22mm; bottom: 21mm; padding: 5.5mm 7mm; }
+  .asa-deadline-row { display: table; width: 100%; table-layout: fixed; }
+  .asa-deadline-cell { display: table-cell; vertical-align: middle; padding-right: 5mm; }
+  .asa-deadline-note { font-size: 7.8pt; color: #666666; margin-top: 3mm; border-top: 1px solid #e5e5e5; padding-top: 2.5mm; }
+
+  /* Portfolio */
+  .asa-portfolio-row { margin-top: 8mm; font-size: 0; }
+  .asa-portfolio-card { display: inline-block; width: 32%; vertical-align: top; margin-right: 2%; border: 1px solid #383838; background: #1b1b1b; }
+  .asa-portfolio-card:last-child { margin-right: 0; }
+  .asa-portfolio-photo { width: 100%; height: 96mm; background-color: #222222; background-repeat: no-repeat; background-size: cover; background-position: center; }
+  .asa-portfolio-caption { padding: 3mm 4mm; font-size: 8pt; color: #d4d4d4; border-top: 1px solid #2e2e2e; }
+  .asa-portfolio-note { font-size: 7.8pt; margin-top: 4.5mm; color: #b8b8b8; }
+
+  /* Investment */
+  .asa-invest-hero { display: table; width: 100%; background: #111111; color: #ffffff; padding: 6.5mm 8mm; margin: 4mm 0 6mm; }
+  .asa-invest-hero > div { display: table-cell; vertical-align: middle; }
+  .asa-amount { font-family: Georgia, "Times New Roman", serif; font-size: 24pt; color: #ffffff; margin-top: 1mm; }
+  .asa-validity { width: 58mm; text-align: center; border-left: 1px solid #3a3a3a; font-size: 8pt; line-height: 1.5; color: #cccccc; }
+  .asa-validity strong { display: block; font-size: 12pt; color: #ffffff; margin-top: 1mm; }
+  .asa-payment-item { display: table; width: 100%; margin-bottom: 3mm; padding: 3.8mm 6mm; background: #f7f7f7; border: 1px solid #dcdcdc; }
+  .asa-payment-item > div { display: table-cell; vertical-align: middle; }
+  .asa-payment-item strong { font-size: 9pt; color: #111111; }
+  .asa-payment-item small { display: block; margin-top: 0.8mm; color: #666666; font-size: 7.5pt; }
+  .asa-payment-val { text-align: right; font-size: 10pt; font-weight: 700; color: #111111; }
+
+  /* Conditions */
+  .asa-conditions { margin-top: 5mm; font-size: 0; }
+  .asa-condition { display: inline-block; width: 48.5%; min-height: 36mm; margin: 0 3% 4.5mm 0; vertical-align: top; font-size: 9pt; }
+  .asa-condition:nth-child(2n) { margin-right: 0; }
+  .asa-condition p { font-size: 8.4pt; line-height: 1.44; margin: 0; color: #444444; }
+
+  /* CTA / Contact */
+  .asa-cta-page { padding: 0; }
+  .asa-cta-copy { position: absolute; left: 0; top: 0; width: 62%; height: 209mm; background: #111111; color: #ffffff; padding: 26mm 22mm 20mm; }
+  .asa-cta-copy h1 { font-size: 25pt; color: #ffffff; max-width: 142mm; margin-bottom: 5mm; }
+  .asa-cta-copy p { max-width: 140mm; font-size: 9.4pt; color: #d6d6d6; }
+  .asa-cta-actions { margin-top: 6mm; }
+  .asa-cta-btn { display: inline-block; margin-right: 3mm; padding: 4mm 7mm; background: #ffffff; color: #111111 !important; text-decoration: none; font-size: 8pt; font-weight: 700; letter-spacing: .7pt; text-transform: uppercase; }
+  .asa-cta-btn.is-outline { background: transparent; color: #ffffff !important; border: 1px solid #ffffff; }
+  .asa-cta-contact { position: absolute; left: 22mm; right: 22mm; bottom: 18mm; border-top: 1px solid #353535; padding-top: 4.5mm; font-size: 8.5pt; line-height: 1.6; color: #d4d4d4; }
+  .asa-cta-contact strong { display: block; font-size: 10pt; color: #ffffff; }
+  .asa-cta-brand { position: absolute; right: 0; top: 0; width: 38%; height: 209mm; background: #f2f2f2; border-left: 1px solid #d4d4d4; padding: 14mm; text-align: center; }
+  .asa-logo-frame { width: 100%; height: 181mm; border: 1px solid #cccccc; background: #ffffff; display: table; }
+  .asa-logo-frame-cell { display: table-cell; vertical-align: middle; text-align: center; padding: 10mm; }
+  .asa-logo-frame-cell img { max-width: 72mm; max-height: 96mm; width: auto; height: auto; }
+</style>
+
+<div class="asa-proposal-doc">
+  <!-- PÁGINA 1: CAPA -->
+  <section class="asa-page asa-cover">
+    <div class="asa-cover-brand">
+      <div class="asa-cover-logo-box">
+        <div class="asa-cover-logo-cell">
+          {% if ctx.logo %}<img src="{{ ctx.logo }}" alt="Andressa Souza Arquiteta">{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="asa-cover-copy">
+      <div class="asa-eyebrow">Andressa Souza Arquiteta · Proposta comercial</div>
+      {% if ctx.is_draft_incomplete %}
+      <div class="asa-draft-banner">Prévia de rascunho · Documento incompleto</div>
+      {% endif %}
+      <h1>Proposta comercial</h1>
+      <h2>{{ ctx.project_title|e }}</h2>
+      <div class="asa-cover-client">
+        {{ ctx.client_name|e }}{% if ctx.project_location %} · {{ ctx.project_location|e }}{% endif %}
+      </div>
+      <div class="asa-cover-meta">
+        <div>Proposta {{ ctx.proposal_number|e }} · Emissão: {{ ctx.proposal_date_formatted|e }}</div>
+        <div>Validade: {{ ctx.valid_until_formatted|e }}{% if ctx.validity_days %} ({{ ctx.validity_days }} dias){% endif %}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 2: APRESENTAÇÃO -->
+  <section class="asa-page">
+    <div class="asa-eyebrow">Apresentação · Quem é Andressa Souza</div>
+    <div class="asa-portrait-grid">
+      {% if ctx.andressa_images[0] %}<div class="asa-portrait-slot asa-portrait-1" style="background-image:url('{{ ctx.andressa_images[0] }}')"></div>{% endif %}
+      {% if ctx.andressa_images[1] %}<div class="asa-portrait-slot asa-portrait-2" style="background-image:url('{{ ctx.andressa_images[1] }}')"></div>{% endif %}
+      {% if ctx.andressa_images[2] %}<div class="asa-portrait-slot asa-portrait-3" style="background-image:url('{{ ctx.andressa_images[2] }}')"></div>{% endif %}
+    </div>
+    <div class="asa-about-copy">
+      <h2>Arquitetura feita com repertório, cuidado e proximidade.</h2>
+      <div class="asa-card">
+        <h3>Prazer, sou a Andressa</h3>
+        <p>Arquiteta e Urbanista formada pela FAACZ - Aracruz, com MBA em Gerenciamento de Obras pela UNAR-PR e pós-graduação em Design de Interiores e Ambientação do Espaço.</p>
+        <p>São 13 anos de experiência trabalhando com arquitetura e obras, transformando necessidades reais em espaços funcionais, bem resolvidos e visualmente marcantes.</p>
+        <p>Meu objetivo é entregar a melhor solução para cada projeto e proporcionar uma experiência de trabalho clara e próxima para todas as pessoas envolvidas, principalmente você.</p>
+        <div class="asa-signature">Andressa Souza · Arquiteta e Urbanista</div>
+      </div>
+    </div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · Proposta comercial</span><span>02</span></div>
+  </section>
+
+  <!-- PÁGINA 3: PROJETO SOLICITADO -->
+  <section class="asa-page">
+    <div class="asa-eyebrow">01 · Projeto solicitado</div>
+    <h2>{{ ctx.project_title|e }}</h2>
+    {% if ctx.project_summary %}
+    <p class="asa-muted">{{ ctx.project_summary|e }}</p>
+    {% else %}
+    <p class="asa-muted">Especificação comercial elaborada para o atendimento de {{ ctx.client_name|e }}.</p>
+    {% endif %}
+    <div class="asa-grid-4">
+      <div class="asa-card"><div class="asa-label">Cliente</div><div class="asa-value">{{ ctx.client_name|e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Tipo de projeto</div><div class="asa-value">{{ (ctx.project_type or 'A confirmar')|e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Localização</div><div class="asa-value">{{ (ctx.project_location or 'A confirmar')|e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Área aproximada</div><div class="asa-value">{{ (ctx.project_area or 'A confirmar')|e }}</div></div>
+    </div>
+    {% if ctx.priorities %}
+    <div class="asa-dark-card asa-priorities">
+      <h3>Necessidades e prioridades identificadas</h3>
+      <ul class="asa-clean">
+        {% for item in ctx.priorities %}<li>{{ item|e }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <div class="asa-card">
+      <h3>Diretrizes do atendimento</h3>
+      <p class="asa-muted" style="margin-bottom:0">Os objetivos específicos, programa de necessidades e referências do espaço serão consolidados na etapa inicial de levantamento e briefing junto ao cliente.</p>
+    </div>
+    {% endif %}
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>03</span></div>
+  </section>
+
+  <!-- PÁGINA 4: ESCOPO -->
+  <section class="asa-page">
+    <div class="asa-eyebrow">02 · Escopo e entregáveis</div>
+    <h2>Serviços selecionados</h2>
+    {% if ctx.is_draft_incomplete and not ctx.selected_services %}
+    <div class="asa-draft-strip">Rascunho em elaboração: selecione os serviços antes de gerar a proposta final.</div>
+    {% endif %}
+    {% if ctx.selected_services %}
+    <div class="asa-scope-list">
+      {% for row in ctx.selected_services %}
+      <div class="asa-scope-item">
+        <span class="asa-scope-num">{{ '%02d'|format(loop.index) }}</span>
+        <span class="asa-scope-name">{{ row.item_name|e }}</span>
+        {% if row.description %}<span class="asa-scope-desc">{{ row.description|e }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="asa-card">
+      <p class="asa-muted" style="margin-bottom:0">Nenhum serviço selecionado até o momento nesta prévia de rascunho.</p>
+    </div>
+    {% endif %}
+    <p class="asa-muted" style="font-size:8pt;margin-top:4mm">Apenas os serviços listados acima integram esta proposta. Itens adicionais poderão ser avaliados em aditivo antes da contratação.</p>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>04</span></div>
+  </section>
+
+  <!-- PÁGINA 5: PROCESSO E PRAZOS -->
+  <section class="asa-page is-soft">
+    <div class="asa-eyebrow">03 · Como trabalharemos e prazos</div>
+    <h2>Um processo claro, do briefing à entrega final.</h2>
+    <div class="asa-timeline">
+      <div><div class="asa-step-num">01</div><h3>Briefing e levantamento</h3><p>Entendimento das necessidades, rotina, referências e características do espaço.</p></div>
+      <div><div class="asa-step-num">02</div><h3>Estudo preliminar</h3><p>Definição do conceito, layout e organização funcional dos ambientes.</p></div>
+      <div><div class="asa-step-num">03</div><h3>Visualização 3D</h3><p>Apresentação das soluções, materiais, cores e acabamentos para aprovação.</p></div>
+      <div><div class="asa-step-num">04</div><h3>Detalhamento e entrega</h3><p>Documentação técnica para orientar com clareza a execução da obra.</p></div>
+    </div>
+    <div class="asa-card asa-deadline-box">
+      <div class="asa-deadline-row">
+        {% if ctx.estimated_days %}
+        <div class="asa-deadline-cell"><div class="asa-label">Prazo estimado total</div><div class="asa-value">{{ ctx.estimated_days }} dias</div></div>
+        {% endif %}
+        {% if ctx.preliminary_deadline %}
+        <div class="asa-deadline-cell"><div class="asa-label">Estudo preliminar</div><div class="asa-value">{{ ctx.preliminary_deadline|e }}</div></div>
+        {% endif %}
+        {% if ctx.execution_deadline %}
+        <div class="asa-deadline-cell"><div class="asa-label">Projeto executivo</div><div class="asa-value">{{ ctx.execution_deadline|e }}</div></div>
+        {% endif %}
+        <div class="asa-deadline-cell"><div class="asa-label">Validade da proposta</div><div class="asa-value">{{ ctx.valid_until_formatted|e }}</div></div>
+      </div>
+      <div class="asa-deadline-note">Os prazos são contados após assinatura do contrato, quitação da entrada e envio das informações iniciais, ficando suspensos enquanto houver aprovação pendente do cliente.</div>
+    </div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>05</span></div>
+  </section>
+
+  <!-- PÁGINA 6: PORTFÓLIO -->
+  <section class="asa-page is-dark">
+    <div class="asa-eyebrow">04 · Portfólio · Projetos realizados</div>
+    <h2>Transformações reais conduzidas com rigor técnico.</h2>
+    <div class="asa-portfolio-row">
+      <div class="asa-portfolio-card">
+        {% if ctx.portfolio_images[0] %}<div class="asa-portfolio-photo" style="background-image:url('{{ ctx.portfolio_images[0] }}')"></div>{% endif %}
+        <div class="asa-portfolio-caption">01 · Levantamento do espaço existente</div>
+      </div>
+      <div class="asa-portfolio-card">
+        {% if ctx.portfolio_images[1] %}<div class="asa-portfolio-photo" style="background-image:url('{{ ctx.portfolio_images[1] }}')"></div>{% endif %}
+        <div class="asa-portfolio-caption">02 · Execução e compatibilização de obra</div>
+      </div>
+      <div class="asa-portfolio-card">
+        {% if ctx.portfolio_images[2] %}<div class="asa-portfolio-photo" style="background-image:url('{{ ctx.portfolio_images[2] }}')"></div>{% endif %}
+        <div class="asa-portfolio-caption">03 · Resultado entregue</div>
+      </div>
+    </div>
+    <p class="asa-portfolio-note">Registros fotográficos reais do acervo da arquiteta. Referências complementares por tipologia podem ser apresentadas mediante solicitação.</p>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>06</span></div>
+  </section>
+
+  <!-- PÁGINA 7: INVESTIMENTO -->
+  <section class="asa-page">
+    <div class="asa-eyebrow">05 · Investimento</div>
+    <h2>Honorários e condições de pagamento</h2>
+    {% if ctx.is_draft_incomplete %}
+    <div class="asa-draft-strip">Prévia de rascunho: defina valor e escopo antes de enviar ao cliente.</div>
+    {% endif %}
+    <div class="asa-invest-hero">
+      <div>
+        <div class="asa-label" style="color:#bbbbbb">Valor total dos honorários</div>
+        <div class="asa-amount">{{ ctx.amount_formatted|e }}</div>
+      </div>
+      <div class="asa-validity">
+        Validade da proposta
+        <strong>{{ ctx.valid_until_formatted|e }}</strong>
+        {% if ctx.validity_days %}{{ ctx.validity_days }} dias{% endif %}
+      </div>
+    </div>
+    <h3>Condição de pagamento ({{ ctx.installments_count }} parcela{{ 's' if ctx.installments_count != 1 else '' }})</h3>
+    {% if ctx.installment_rows %}
+      {% for term in ctx.installment_rows[:6] %}
+      <div class="asa-payment-item">
+        <div><strong>{{ term.label|e }}</strong>{% if term.detail %}<small>{{ term.detail|e }}</small>{% endif %}</div>
+        <div class="asa-payment-val">{{ term.amount|e }}</div>
+      </div>
+      {% endfor %}
+      {% if ctx.installment_rows|length > 6 %}
+      <p class="asa-muted" style="font-size:8pt">Parcelamento completo em {{ ctx.installments_count }} parcelas detalhado no contrato.</p>
+      {% endif %}
+    {% else %}
+      <div class="asa-card"><p class="asa-muted" style="margin-bottom:0">Valores das parcelas serão exibidos após a definição do valor total da proposta.</p></div>
+    {% endif %}
+    {% if ctx.payment_notes %}
+    <p class="asa-muted" style="font-size:8.5pt;margin-top:3mm">{{ ctx.payment_notes|e }}</p>
+    {% endif %}
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>07</span></div>
+  </section>
+
+  <!-- PÁGINA 8: CONDIÇÕES IMPORTANTES -->
+  <section class="asa-page is-soft">
+    <div class="asa-eyebrow">06 · Condições comerciais</div>
+    <h2>Transparência antes de começar.</h2>
+    <div class="asa-conditions">
+      <div class="asa-card asa-condition"><h3>Revisões</h3><p>{{ ctx.revision_terms|e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Não incluído</h3><p>{{ ctx.not_included|e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Aprovações</h3><p>{{ ctx.approval_terms|e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Entrega</h3><p>{{ ctx.delivery_terms|e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Prazos</h3><p>Alterações de escopo ou atrasos nas aprovações e informações do cliente podem ajustar o cronograma.</p></div>
+      <div class="asa-card asa-condition"><h3>Próximo passo</h3><p>Após o aceite desta proposta, o contrato é preparado para assinatura e liberação do projeto após quitação da entrada.</p></div>
+    </div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>08</span></div>
+  </section>
+
+  <!-- PÁGINA 9: PRÓXIMOS PASSOS E CONTATO -->
+  <section class="asa-page asa-cta-page">
+    <div class="asa-cta-copy">
+      <div class="asa-eyebrow">07 · Próximos passos e contato</div>
+      <h1>Vamos tirar este projeto do papel?</h1>
+      <p>Estando de acordo com o escopo, o investimento e os prazos apresentados, registre seu aceite pelo link oficial da proposta ou fale diretamente pelo WhatsApp. Na sequência, preparamos o contrato formal para assinatura.</p>
+      <div class="asa-cta-actions">
+        {% if ctx.acceptance_url and not ctx.is_draft_incomplete %}
+        <a class="asa-cta-btn" href="{{ ctx.acceptance_url|e }}">Aceitar proposta</a>
+        {% endif %}
+        {% if ctx.whatsapp_url %}
+        <a class="asa-cta-btn is-outline" href="{{ ctx.whatsapp_url|e }}">Falar pelo WhatsApp</a>
+        {% endif %}
+      </div>
+      <div class="asa-cta-contact">
+        <strong>Andressa Souza Arquiteta</strong>
+        {{ ctx.architect_name|e }} · {{ ctx.architect_role|e }}<br>
+        {% if ctx.office_whatsapp_display %}WhatsApp: {{ ctx.office_whatsapp_display|e }} · {% endif %}Proposta {{ ctx.proposal_number|e }}
+      </div>
+    </div>
+    <div class="asa-cta-brand">
+      <div class="asa-logo-frame">
+        <div class="asa-logo-frame-cell">
+          {% if ctx.logo %}<img src="{{ ctx.logo }}" alt="Andressa Souza Arquiteta">{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

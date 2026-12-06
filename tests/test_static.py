@@ -86,3 +86,17 @@ def test_old_scope_migration_is_limited_to_unselected_drafts():
     assert 'filters={"status": "Rascunho"}' in migration
     assert "proposal.contract or any(row.included for row in proposal.scope)" in migration
     assert "current_scope != LEGACY_DEFAULT_SCOPE" in migration
+
+
+def test_recovered_proposal_template_is_monochrome_and_uses_official_brand():
+    template = (APP / "templates/print_formats/proposta_andressa.html").read_text(encoding="utf-8")
+    lowered = template.lower()
+    assert "andressa studio" not in lowered
+    assert "andressa souza arquiteta" in lowered
+    for forbidden in ("#1d3029", "#20342d", "#20322c", "#f7f2ea", "#eeeae3", "#edf2ec", "#a27c57", "#b98f68", "#d8b895", "#6f4930", "#b69470", "terracotta", "beige"):
+        assert forbidden not in lowered
+    for legacy in ("Planta arquitetônica", "Marcenaria planejada", "Pontos elétricos e hidráulicos"):
+        assert legacy not in template
+    proposal_img_dir = APP / "public/images/proposal"
+    for filename in ("logo.png", "logo-light.png", "andressa-1.png", "andressa-2.png", "andressa-3.png", "portfolio-1.png", "portfolio-2.png", "portfolio-3.png"):
+        assert (proposal_img_dir / filename).is_file(), filename

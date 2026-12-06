@@ -26,3 +26,9 @@ scheduler_events = {
 website_route_rules = [
     {"from_route": "/aceite-proposta", "to_route": "aceite-proposta"}
 ]
+
+jinja = {
+    "methods": [
+        "andressa_studio.proposal_print.build_proposal_context",
+    ]
+}

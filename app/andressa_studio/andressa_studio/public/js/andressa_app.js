@@ -126,18 +126,29 @@
       renderProposalScopePicker(frm);
       if (frm.is_new()) return;
       const context = await call(`${API.commercial}.proposal_context`, { proposal: frm.doc.name });
+      if (frm.doc.status === "Rascunho") {
+        if (context.is_complete) {
+          frm.set_intro("Proposta completa: pronta para visualizar, gerar PDF final e enviar pelo WhatsApp.", "blue");
+        } else {
+          frm.set_intro("Rascunho em elaboração: o PDF atual sairá identificado como prévia incompleta até preencher valor, parcelas, datas e ao menos um serviço.", "orange");
+        }
+      }
+      frm.add_custom_button("Visualizar proposta", () => window.open(context.print_url, "_blank", "noopener"));
       frm.add_custom_button("Gerar PDF", () => window.open(context.pdf_url, "_blank", "noopener"));
       if (frm.doc.status === "Rascunho") {
         frm.add_custom_button("Enviar pelo WhatsApp", async () => {
           const total = Number(frm.doc.total_amount || 0);
+          const installments = Number(frm.doc.installments || 0);
           const selected = (frm.doc.scope || []).some((row) => Number(row.included || 0) === 1);
-          if (total <= 0 || !selected) {
-            frappe.msgprint("Informe o valor total e selecione ao menos um serviço antes de enviar.");
+          if (!frm.doc.contact || total <= 0 || !selected || installments < 1 || !frm.doc.proposal_date || !frm.doc.valid_until) {
+            frappe.msgprint("Preencha cliente, datas, valor total positivo, parcelas e selecione ao menos um serviço antes de enviar.");
             return;
           }
           if (frm.is_dirty()) await frm.save();
-          await call(`${API.commercial}.mark_proposal_sent`, { proposal: frm.doc.name });
-          if (context.whatsapp_url) window.open(context.whatsapp_url, "_blank", "noopener");
+          const sentContext = await call(`${API.commercial}.mark_proposal_sent`, { proposal: frm.doc.name });
+          if (sentContext?.whatsapp_url || context.whatsapp_url) {
+            window.open(sentContext?.whatsapp_url || context.whatsapp_url, "_blank", "noopener");
+          }
           await frm.reload_doc();
         });
       }

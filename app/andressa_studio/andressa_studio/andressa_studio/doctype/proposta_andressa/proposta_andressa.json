@@ -10,22 +10,46 @@
     "contact",
     "contact_summary",
     "status",
+    "projeto_solicitado",
+    "project_title",
+    "project_type",
+    "project_location",
+    "col_projeto_1",
+    "project_area",
+    "project_summary",
+    "project_priorities",
     "escopo",
     "scope_picker",
     "scope",
     "condicões",
-    "total_amount",
-    "installments",
-    "prazos_projeto",
     "proposal_date",
     "valid_until",
     "estimated_days",
+    "terms_col",
+    "total_amount",
+    "installments",
+    "payment_notes",
+    "condicoes_comerciais",
+    "preliminary_deadline",
+    "execution_deadline",
+    "revision_terms",
+    "col_condicoes_1",
+    "approval_terms",
+    "not_included",
+    "delivery_terms",
+    "prazos_projeto",
+    "aceite",
     "acceptance_token",
     "accepted_at",
     "accepted_ip",
     "contract"
   ],
   "fields": [
+    {
+      "fieldname": "dados_do_cliente",
+      "fieldtype": "Section Break",
+      "label": "Dados do cliente"
+    },
     {
       "fieldname": "contact",
       "fieldtype": "Link",
@@ -50,9 +74,67 @@
       "in_list_view": 1
     },
     {
+      "fieldname": "projeto_solicitado",
+      "fieldtype": "Section Break",
+      "label": "Projeto solicitado"
+    },
+    {
+      "fieldname": "project_title",
+      "fieldtype": "Data",
+      "label": "Título do projeto",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "project_type",
+      "fieldtype": "Data",
+      "label": "Tipo de projeto"
+    },
+    {
+      "fieldname": "project_location",
+      "fieldtype": "Data",
+      "label": "Localização"
+    },
+    {
+      "fieldname": "col_projeto_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "project_area",
+      "fieldtype": "Data",
+      "label": "Área aproximada"
+    },
+    {
+      "fieldname": "project_summary",
+      "fieldtype": "Small Text",
+      "label": "Descrição do serviço e necessidades"
+    },
+    {
+      "fieldname": "project_priorities",
+      "fieldtype": "Small Text",
+      "label": "Prioridades identificadas (uma por linha)"
+    },
+    {
+      "fieldname": "escopo",
+      "fieldtype": "Section Break",
+      "label": "Serviços selecionados"
+    },
+    {
+      "fieldname": "scope_picker",
+      "fieldtype": "HTML",
+      "label": "Serviços selecionáveis"
+    },
+    {
+      "fieldname": "scope",
+      "fieldtype": "Table",
+      "label": "Serviços selecionados (marque cada item)",
+      "options": "Item Escopo Proposta",
+      "reqd": 1,
+      "hidden": 1
+    },
+    {
       "fieldname": "condicões",
       "fieldtype": "Section Break",
-      "label": "Valor e condições"
+      "label": "Investimento e prazos"
     },
     {
       "fieldname": "proposal_date",
@@ -66,6 +148,11 @@
       "fieldtype": "Date",
       "label": "Validade da proposta",
       "reqd": 1
+    },
+    {
+      "fieldname": "estimated_days",
+      "fieldtype": "Int",
+      "label": "Prazo estimado (dias)"
     },
     {
       "fieldname": "terms_col",
@@ -85,32 +172,65 @@
       "reqd": 1
     },
     {
-      "fieldname": "estimated_days",
-      "fieldtype": "Int",
-      "label": "Prazo estimado (dias)"
+      "fieldname": "payment_notes",
+      "fieldtype": "Small Text",
+      "label": "Observações das condições de pagamento"
     },
     {
-      "fieldname": "escopo",
+      "fieldname": "condicoes_comerciais",
       "fieldtype": "Section Break",
-      "label": "Serviços selecionados"
+      "label": "Condições comerciais do documento",
+      "collapsible": 1
     },
     {
-      "fieldname": "scope_picker",
-      "fieldtype": "HTML",
-      "label": "Servi?os selecion?veis"
+      "fieldname": "preliminary_deadline",
+      "fieldtype": "Data",
+      "label": "Prazo do estudo preliminar"
     },
     {
-      "fieldname": "scope",
-      "fieldtype": "Table",
-      "label": "Serviços selecionados (marque cada item)",
-      "options": "Item Escopo Proposta",
-      "reqd": 1,
+      "fieldname": "execution_deadline",
+      "fieldtype": "Data",
+      "label": "Prazo do projeto executivo"
+    },
+    {
+      "fieldname": "revision_terms",
+      "fieldtype": "Small Text",
+      "label": "Revisões",
+      "default": "Ajustes previstos em cada etapa serão definidos no contrato."
+    },
+    {
+      "fieldname": "col_condicoes_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "approval_terms",
+      "fieldtype": "Small Text",
+      "label": "Aprovações",
+      "default": "O avanço para a etapa seguinte ocorre após aprovação do cliente."
+    },
+    {
+      "fieldname": "not_included",
+      "fieldtype": "Small Text",
+      "label": "Não incluído",
+      "default": "Taxas públicas, ART/RRT, execução da obra e serviços fora do escopo."
+    },
+    {
+      "fieldname": "delivery_terms",
+      "fieldtype": "Small Text",
+      "label": "Entrega",
+      "default": "Caderno digital com plantas, detalhamentos, imagens 3D e especificações."
+    },
+    {
+      "fieldname": "prazos_projeto",
+      "fieldtype": "Section Break",
+      "label": "Prazos",
       "hidden": 1
     },
     {
       "fieldname": "aceite",
       "fieldtype": "Section Break",
-      "label": "Aceite"
+      "label": "Aceite",
+      "hidden": 1
     },
     {
       "fieldname": "acceptance_token",
@@ -141,23 +261,13 @@
       "options": "Contrato Andressa",
       "read_only": 1,
       "hidden": 1
-    },
-    {
-      "fieldname": "dados_do_cliente",
-      "fieldtype": "Section Break",
-      "label": "Dados do cliente"
-    },
-    {
-      "fieldname": "prazos_projeto",
-      "fieldtype": "Section Break",
-      "label": "Prazos"
     }
   ],
   "index_web_pages_for_search": 0,
   "istable": 0,
   "issingle": 0,
   "links": [],
-  "modified": "2026-12-05 00:00:00.000000",
+  "modified": "2026-12-06 00:00:00.000000",
   "modified_by": "Administrator",
   "module": "Andressa Studio",
   "name": "Proposta Andressa",
@@ -194,5 +304,5 @@
   "states": [],
   "track_changes": 1,
   "autoname": "ASA-PROP-.YYYY.-.#####",
-  "search_fields": "contact,status"
+  "search_fields": "contact,project_title,status"
 }

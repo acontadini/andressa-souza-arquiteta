@@ -5,6 +5,9 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, get_url, now_datetime, today
 
+from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
+    missing_final_requirements,
+)
 from andressa_studio.domain import split_installments
 
 
@@ -31,6 +34,9 @@ def create_proposal(contact):
 
     proposal = frappe.new_doc("Proposta Andressa")
     proposal.contact = source.name
+    proposal.project_type = source.desired_service
+    proposal.project_location = source.city
+    proposal.project_summary = source.notes
     proposal.proposal_date = today()
     proposal.valid_until = add_days(today(), 15)
     proposal.insert()
@@ -42,6 +48,9 @@ def mark_proposal_sent(proposal):
     doc = frappe.get_doc("Proposta Andressa", proposal)
     if doc.status != "Rascunho":
         frappe.throw(_("Somente propostas em rascunho podem ser enviadas."))
+    missing = missing_final_requirements(doc)
+    if missing:
+        frappe.throw(_("Complete a proposta antes de enviar: {0}.").format(", ".join(missing)))
     doc.status = "Enviada"
     doc.save()
     return proposal_context(doc.name)
@@ -67,11 +76,23 @@ def public_proposal(token):
         frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
     doc = frappe.get_doc("Proposta Andressa", name)
     contact = frappe.get_doc("Contato Andressa", doc.contact)
+    installments = max(1, int(doc.installments or 1))
+    installment_values = (
+        [float(v) for v in split_installments(doc.total_amount, installments)]
+        if (doc.total_amount or 0) > 0
+        else []
+    )
     return {
         "name": doc.name,
         "client_name": contact.contact_name,
+        "project_title": doc.get("project_title") or doc.get("project_type") or contact.desired_service or "Projeto de Arquitetura",
+        "project_location": doc.get("project_location") or contact.city or "",
+        "project_summary": doc.get("project_summary") or "",
         "valid_until": doc.valid_until,
+        "estimated_days": doc.estimated_days,
         "total_amount": doc.total_amount,
+        "installments": installments,
+        "installment_values": installment_values,
         "currency": frappe.defaults.get_global_default("currency") or "BRL",
         "scope": [{"item_name": row.item_name, "description": row.description} for row in doc.scope if row.included],
         "status": doc.status,
@@ -96,11 +117,16 @@ def proposal_context(proposal):
     phone = ''.join(ch for ch in (contact.whatsapp or '') if ch.isdigit())
     if phone and not phone.startswith('55'):
         phone = '55' + phone
+    missing = missing_final_requirements(doc)
+    encoded_name = quote(doc.name)
     return {
         "acceptance_url": link,
         "whatsapp_url": f"https://wa.me/{phone}?text={text}" if phone else None,
-        "pdf_url": f"/api/method/frappe.utils.print_format.download_pdf?doctype=Proposta%20Andressa&name={quote(doc.name)}&format=Proposta%20Andressa",
+        "print_url": f"/printview?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
+        "pdf_url": f"/api/method/frappe.utils.print_format.download_pdf?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
         "status": doc.status,
+        "is_complete": not missing,
+        "missing_requirements": missing,
     }
 
 
