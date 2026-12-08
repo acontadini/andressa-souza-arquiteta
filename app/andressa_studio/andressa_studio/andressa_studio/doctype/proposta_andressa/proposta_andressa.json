@@ -17,6 +17,8 @@
     "col_projeto_1",
     "project_area",
     "project_summary",
+    "briefing",
+    "client_needs",
     "project_priorities",
     "escopo",
     "scope_picker",
@@ -27,7 +29,12 @@
     "estimated_days",
     "terms_col",
     "total_amount",
+    "payment_mode",
+    "entry_amount",
+    "entry_due_date",
+    "reminder_days_before",
     "installments",
+    "payment_schedule",
     "payment_notes",
     "condicoes_comerciais",
     "preliminary_deadline",
@@ -106,7 +113,19 @@
     {
       "fieldname": "project_summary",
       "fieldtype": "Small Text",
-      "label": "Descrição do serviço e necessidades"
+      "label": "Descrição do projeto"
+    },
+    {
+      "fieldname": "briefing",
+      "fieldtype": "Small Text",
+      "label": "Briefing do cliente",
+      "description": "Contexto, rotina, referências e informações levantadas no atendimento."
+    },
+    {
+      "fieldname": "client_needs",
+      "fieldtype": "Small Text",
+      "label": "Necessidades e expectativas",
+      "description": "Necessidades funcionais e expectativas que orientarão o projeto."
     },
     {
       "fieldname": "project_priorities",
@@ -165,11 +184,46 @@
       "in_list_view": 1
     },
     {
+      "fieldname": "payment_mode",
+      "fieldtype": "Select",
+      "label": "Forma de parcelamento",
+      "options": "Entrada + saldo em 30 dias\nParcelamento personalizado",
+      "default": "Entrada + saldo em 30 dias",
+      "reqd": 1
+    },
+    {
+      "fieldname": "entry_amount",
+      "fieldtype": "Currency",
+      "label": "Valor da entrada",
+      "description": "No plano padrão, o restante vence 30 dias após a entrada."
+    },
+    {
+      "fieldname": "entry_due_date",
+      "fieldtype": "Date",
+      "label": "Data prevista da entrada",
+      "description": "Base para o cálculo automático da segunda parcela."
+    },
+    {
+      "fieldname": "reminder_days_before",
+      "fieldtype": "Int",
+      "label": "Antecedência do lembrete (dias)",
+      "default": "3",
+      "read_only": 1
+    },
+    {
       "fieldname": "installments",
       "fieldtype": "Int",
-      "label": "Condição de pagamento (parcelas)",
-      "default": "1",
-      "reqd": 1
+      "label": "Quantidade de parcelas",
+      "default": "2",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "payment_schedule",
+      "fieldtype": "Table",
+      "label": "Cronograma de pagamento",
+      "options": "Parcela Proposta",
+      "description": "No modo personalizado, informe valores e vencimentos. A soma deve corresponder ao valor total."
     },
     {
       "fieldname": "payment_notes",
@@ -267,7 +321,7 @@
   "istable": 0,
   "issingle": 0,
   "links": [],
-  "modified": "2026-12-06 00:00:00.000000",
+  "modified": "2026-12-06 20:00:00.000000",
   "modified_by": "Administrator",
   "module": "Andressa Studio",
   "name": "Proposta Andressa",

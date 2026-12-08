@@ -52,25 +52,28 @@ def _split_lines(value):
     return [item.strip(" -\t") for item in re.split(r"[\r\n;]+", str(value or "")) if item.strip(" -\t")]
 
 
-def _build_installments(total_amount, count):
-    count = max(1, cint(count or 1))
-    total = flt(total_amount)
+def _build_installments(doc):
+    schedule = list(doc.get("payment_schedule") or [])
+    if schedule:
+        return [
+            {
+                "label": row.get("description") or ("Entrada" if cint(row.get("is_entry")) else f"Parcela {index}"),
+                "detail": f"Vencimento: {formatdate(row.get('due_date'))}" if row.get("due_date") else "Vencimento a definir",
+                "amount": format_brl(row.get("amount")),
+                "due_date": formatdate(row.get("due_date")) if row.get("due_date") else "-",
+                "is_entry": bool(cint(row.get("is_entry"))),
+            }
+            for index, row in enumerate(schedule, 1)
+        ]
+    count = max(1, cint(doc.get("installments") or 1))
+    total = flt(doc.get("total_amount"))
     if total <= 0:
         return []
-    values = split_installments(total, count)
-    rows = []
-    for index, amount in enumerate(values, 1):
-        if count == 1:
-            label = "Parcela única"
-            detail = "100% conforme condição combinada"
-        elif index == 1:
-            label = "Entrada na assinatura"
-            detail = "1ª parcela"
-        else:
-            label = f"Parcela {index}"
-            detail = f"{index}ª de {count} parcelas"
-        rows.append({"label": label, "detail": detail, "amount": format_brl(amount)})
-    return rows
+    return [
+        {"label": "Parcela única" if count == 1 else ("Entrada" if index == 1 else f"Parcela {index}"),
+         "detail": "Vencimento a definir", "amount": format_brl(amount), "due_date": "-", "is_entry": index == 1}
+        for index, amount in enumerate(split_installments(total, count), 1)
+    ]
 
 
 def build_proposal_context(doc):
@@ -91,6 +94,8 @@ def build_proposal_context(doc):
     project_title = (doc.get("project_title") or project_type or "Proposta de Projeto Arquitetônico").strip()
     project_area = (doc.get("project_area") or "").strip()
     project_summary = (doc.get("project_summary") or (contact.notes if contact else None) or "").strip()
+    briefing = (doc.get("briefing") or "").strip()
+    client_needs = (doc.get("client_needs") or "").strip()
     priorities = _split_lines(doc.get("project_priorities"))
 
     selected_services = [
@@ -106,8 +111,8 @@ def build_proposal_context(doc):
         validity_days = max(1, date_diff(valid_until, proposal_date))
 
     total_amount = flt(doc.get("total_amount"))
-    installments_count = max(1, cint(doc.get("installments") or 1))
-    installment_rows = _build_installments(total_amount, installments_count)
+    installment_rows = _build_installments(doc)
+    installments_count = len(installment_rows) or max(1, cint(doc.get("installments") or 1))
 
     missing = missing_final_requirements(doc)
     is_draft_incomplete = (doc.get("status") or "Rascunho") == "Rascunho" and bool(missing)
@@ -145,6 +150,8 @@ def build_proposal_context(doc):
         "project_location": project_location,
         "project_area": project_area,
         "project_summary": project_summary,
+        "briefing": briefing,
+        "client_needs": client_needs,
         "priorities": priorities,
         "selected_services": selected_services,
         "proposal_date_formatted": formatdate(proposal_date) if proposal_date else "-",
@@ -157,6 +164,9 @@ def build_proposal_context(doc):
         "amount_formatted": format_brl(total_amount) if total_amount > 0 else "A definir",
         "installments_count": installments_count,
         "installment_rows": installment_rows,
+        "entry_amount": flt(doc.get("entry_amount")),
+        "entry_due_date": formatdate(doc.get("entry_due_date")) if doc.get("entry_due_date") else "-",
+        "payment_mode": (doc.get("payment_mode") or "Entrada + saldo em 30 dias").strip(),
         "payment_notes": (doc.get("payment_notes") or "").strip(),
         "revision_terms": (doc.get("revision_terms") or DEFAULT_COMMERCIAL_TERMS["revision_terms"]).strip(),
         "approval_terms": (doc.get("approval_terms") or DEFAULT_COMMERCIAL_TERMS["approval_terms"]).strip(),

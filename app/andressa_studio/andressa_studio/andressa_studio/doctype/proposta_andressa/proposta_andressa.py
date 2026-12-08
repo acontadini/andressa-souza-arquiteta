@@ -4,6 +4,16 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import add_days, cint, flt, getdate, today
 
+from andressa_studio.domain import (
+    DEFAULT_REMINDER_DAYS,
+    default_payment_schedule,
+    money,
+    validate_payment_schedule,
+)
+
+DEFAULT_PAYMENT_MODE = "Entrada + saldo em 30 dias"
+CUSTOM_PAYMENT_MODE = "Parcelamento personalizado"
+
 DEFAULT_SCOPE = (
     "Levantamento e briefing",
     "Estudo preliminar",
@@ -37,21 +47,51 @@ DEFAULT_COMMERCIAL_TERMS = {
 }
 
 
+def _row_dict(row):
+    return {
+        "amount": row.get("amount"),
+        "due_date": row.get("due_date"),
+        "is_entry": row.get("is_entry"),
+    }
+
+
+def payment_schedule_errors(doc):
+    if flt(doc.get("total_amount")) <= 0:
+        return []
+    return validate_payment_schedule(
+        doc.get("total_amount"),
+        [_row_dict(row) for row in (doc.get("payment_schedule") or [])],
+    )
+
+
 def missing_final_requirements(doc):
     """Return missing business requirements that prevent treating a proposal as final."""
     missing = []
     if not doc.get("contact"):
         missing.append("Cliente não identificado")
+    if not doc.get("project_type"):
+        missing.append("Tipo de projeto não informado")
+    if not doc.get("project_location"):
+        missing.append("Localização do projeto não informada")
+    if not doc.get("project_area"):
+        missing.append("Área aproximada não informada")
+    if not doc.get("project_summary"):
+        missing.append("Descrição do projeto não informada")
+    if not doc.get("briefing"):
+        missing.append("Briefing não informado")
+    if not doc.get("client_needs"):
+        missing.append("Necessidades e expectativas não informadas")
+    if not doc.get("project_priorities"):
+        missing.append("Prioridades do projeto não informadas")
     if not any(cint(row.get("included")) for row in (doc.get("scope") or [])):
         missing.append("Nenhum serviço selecionado")
     if flt(doc.get("total_amount")) <= 0:
         missing.append("Valor total não informado")
-    if cint(doc.get("installments") or 0) < 1:
-        missing.append("Condição de pagamento inválida")
     if not doc.get("proposal_date") or not doc.get("valid_until"):
         missing.append("Datas da proposta e validade obrigatórias")
     elif getdate(doc.get("valid_until")) < getdate(doc.get("proposal_date")):
         missing.append("Validade anterior à data da proposta")
+    missing.extend(payment_schedule_errors(doc))
     return missing
 
 
@@ -60,6 +100,9 @@ class PropostaAndressa(Document):
         self.acceptance_token = self.acceptance_token or secrets.token_urlsafe(32)
         self.proposal_date = self.proposal_date or today()
         self.valid_until = self.valid_until or add_days(self.proposal_date, 15)
+        self.payment_mode = self.payment_mode or DEFAULT_PAYMENT_MODE
+        self.entry_due_date = self.entry_due_date or self.proposal_date
+        self.reminder_days_before = DEFAULT_REMINDER_DAYS
         if self.contact and frappe.db.exists("Contato Andressa", self.contact):
             contact = frappe.db.get_value(
                 "Contato Andressa",
@@ -71,33 +114,73 @@ class PropostaAndressa(Document):
                 self.project_type = self.project_type or contact.desired_service
                 self.project_location = self.project_location or contact.city
                 self.project_summary = self.project_summary or contact.notes
+                self.briefing = self.briefing or contact.notes
         for fieldname, default_value in DEFAULT_COMMERCIAL_TERMS.items():
             if not self.get(fieldname):
                 self.set(fieldname, default_value)
         if not self.scope:
             for item in DEFAULT_SCOPE:
                 self.append("scope", {"included": 0, "item_name": item})
+        self._sync_payment_schedule()
+
+    def _sync_payment_schedule(self):
+        self.reminder_days_before = DEFAULT_REMINDER_DAYS
+        if flt(self.total_amount) <= 0:
+            self.installments = len(self.payment_schedule or []) or 2
+            return
+
+        if (self.payment_mode or DEFAULT_PAYMENT_MODE) == DEFAULT_PAYMENT_MODE:
+            if not self.entry_due_date:
+                self.entry_due_date = self.proposal_date or today()
+            try:
+                rows = default_payment_schedule(
+                    self.total_amount,
+                    self.entry_amount,
+                    self.entry_due_date,
+                    self.reminder_days_before,
+                )
+            except ValueError:
+                frappe.throw("O valor da entrada deve ser maior que zero e menor que o valor total.")
+            self.set("payment_schedule", [])
+            for row in rows:
+                self.append("payment_schedule", {**row, "amount": float(row["amount"])})
+            self.entry_amount = float(rows[0]["amount"])
+            self.installments = 2
+            return
+
+        rows = list(self.payment_schedule or [])
+        for index, row in enumerate(rows, 1):
+            row.installment_number = index
+            row.description = row.description or ("Entrada" if row.is_entry else f"Parcela {index}")
+            if row.due_date:
+                row.reminder_date = add_days(row.due_date, -DEFAULT_REMINDER_DAYS)
+        self.installments = len(rows)
+        entry = next((row for row in rows if cint(row.is_entry)), None)
+        if entry:
+            self.entry_amount = entry.amount
+            self.entry_due_date = entry.due_date
 
     def validate(self):
+        self._sync_payment_schedule()
         amount = flt(self.total_amount)
+        if amount < 0:
+            frappe.throw("O valor da proposta não pode ser negativo.")
+        if self.proposal_date and self.valid_until and getdate(self.valid_until) < getdate(self.proposal_date):
+            frappe.throw("A validade da proposta não pode ser anterior à data da proposta.")
+
+        schedule_errors = payment_schedule_errors(self)
         if self.status == "Rascunho":
-            if amount < 0:
-                frappe.throw("O valor da proposta nao pode ser negativo.")
-            if self.proposal_date and self.valid_until and getdate(self.valid_until) < getdate(self.proposal_date):
-                frappe.throw("A validade da proposta nao pode ser anterior a data da proposta.")
             return
         if not self.contact:
             frappe.throw("Identifique o cliente antes de enviar a proposta.")
         if not self.proposal_date or not self.valid_until:
             frappe.throw("Informe a data e a validade antes de enviar a proposta.")
-        if getdate(self.valid_until) < getdate(self.proposal_date):
-            frappe.throw("A validade da proposta nao pode ser anterior a data da proposta.")
         if amount <= 0:
             frappe.throw("Informe o valor total antes de enviar a proposta.")
         if not any(row.included for row in self.scope):
-            frappe.throw("Selecione ao menos um servico antes de enviar a proposta.")
-        if self.installments is None or cint(self.installments) < 1:
-            frappe.throw("Informe pelo menos uma parcela.")
+            frappe.throw("Selecione ao menos um serviço antes de enviar a proposta.")
+        if schedule_errors:
+            frappe.throw("Corrija o cronograma de pagamento: " + " ".join(schedule_errors))
         if self.status not in ("Rascunho", "Enviada") and not self.acceptance_token:
             frappe.throw("A proposta precisa de um token de rastreabilidade.")
 

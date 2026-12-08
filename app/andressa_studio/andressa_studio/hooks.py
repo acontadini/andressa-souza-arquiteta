@@ -4,7 +4,7 @@ app_publisher = "Andressa Souza Arquiteta"
 app_description = "Operação simples e rastreável para escritório de arquitetura"
 app_email = "contato@local"
 app_license = "Proprietary"
-app_version = "1.0.0"
+app_version = "1.1.1"
 
 app_include_css = ["/assets/andressa_studio/css/andressa.css"]
 app_include_js = ["/assets/andressa_studio/js/andressa_app.js"]

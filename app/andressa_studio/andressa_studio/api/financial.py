@@ -1,6 +1,8 @@
+from urllib.parse import quote
+
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, nowdate, today
+from frappe.utils import flt, formatdate, getdate, nowdate, today
 
 from andressa_studio.domain import payment_state, reminder_due
 
@@ -88,27 +90,54 @@ def register_receipt(contract, amount, posting_date=None, mode_of_payment="PIX",
 
 @frappe.whitelist()
 def receivables():
-    rows = frappe.get_all(
+    contracts = frappe.get_all(
         "Contrato Andressa",
         filters={"signed_on": ["is", "set"]},
         fields=["name", "client_name", "whatsapp", "status", "entry_amount", "entry_received", "entry_balance", "entry_invoice", "project"],
         order_by="modified desc",
     )
     result = []
-    for row in rows:
-        state = _sync_contract(row.name)
-        doc = frappe.get_doc("Contrato Andressa", row.name)
-        entry = next((r for r in doc.installments if r.is_entry), None)
-        due_date = entry.due_date if entry else None
-        result.append({
-            **row,
-            "due_date": due_date,
-            "entry_received": float(state["received"]),
-            "entry_balance": float(state["balance"]),
-            "payment_status": state["status"],
-            "reminder_due": reminder_due(str(due_date) if due_date else None, getdate(today()), bool(doc.reminder_completed_on)),
-        })
-    return result
+    for contract in contracts:
+        entry_state = _sync_contract(contract.name)
+        doc = frappe.get_doc("Contrato Andressa", contract.name)
+        phone = ''.join(ch for ch in (doc.whatsapp or '') if ch.isdigit())
+        if phone and not phone.startswith('55'):
+            phone = '55' + phone
+        for term in doc.installments:
+            is_entry = bool(term.is_entry)
+            if is_entry:
+                received = float(entry_state["received"])
+                balance = float(entry_state["balance"])
+                status = entry_state["status"]
+            else:
+                received = float(term.amount) if term.status == "Quitada" else 0.0
+                balance = max(float(term.amount) - received, 0.0)
+                status = term.status
+            due = reminder_due(
+                str(term.due_date) if term.due_date else None,
+                getdate(today()),
+                bool(term.reminder_completed_on),
+            ) and status != "Quitada"
+            message = quote(
+                f"Olá, {doc.client_name}. Lembrete: {term.description.lower()} do contrato {doc.name} "
+                f"vence em {formatdate(term.due_date)}. Valor: {frappe.utils.fmt_money(term.amount)}."
+            )
+            result.append({
+                "contract": doc.name,
+                "installment": term.name,
+                "installment_number": term.installment_number,
+                "description": term.description,
+                "client_name": doc.client_name,
+                "due_date": term.due_date,
+                "expected": float(term.amount),
+                "received": received,
+                "balance": balance,
+                "payment_status": status,
+                "reminder_due": due,
+                "whatsapp_url": f"https://wa.me/{phone}?text={message}" if phone else None,
+                "project": doc.project,
+            })
+    return sorted(result, key=lambda row: (str(row["due_date"] or "9999-12-31"), row["contract"], row["installment_number"]))
 
 
 @frappe.whitelist()

@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 import frappe
+from frappe.utils import add_days
 from pypdf import PdfReader
 
 from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
@@ -70,9 +71,25 @@ def verify_proposal_pdf_render(save_sample_path=None):
     sample.project_location = "Linhares - ES"
     sample.project_area = "240 m²"
     sample.project_summary = "Projeto arquitetônico completo com foco em conforto, iluminação natural e integração dos espaços."
+    sample.briefing = "Família busca ambientes integrados, iluminados e fáceis de manter."
+    sample.client_needs = "Conforto térmico, circulação fluida e marcenaria funcional."
     sample.project_priorities = "Integração sala e cozinha\nConforto térmico e luminotécnico\nMarcenaria funcional"
     sample.total_amount = IN_MEMORY_TEST_TOTAL
+    sample.payment_mode = "Parcelamento personalizado"
+    sample.entry_amount = 4115.22
+    sample.entry_due_date = sample.proposal_date
     sample.installments = 3
+    sample.set("payment_schedule", [])
+    for index, amount in enumerate((4115.22, 4115.22, 4115.23), 1):
+        due_date = add_days(sample.proposal_date, (index - 1) * 30)
+        sample.append("payment_schedule", {
+            "installment_number": index,
+            "description": "Entrada" if index == 1 else f"Parcela {index}",
+            "due_date": due_date,
+            "amount": amount,
+            "is_entry": 1 if index == 1 else 0,
+            "reminder_date": add_days(due_date, -3),
+        })
     sample.estimated_days = 45
     sample.preliminary_deadline = "até 10 dias úteis"
     sample.execution_deadline = "30 dias úteis após aprovação"
@@ -110,6 +127,8 @@ def verify_proposal_pdf_render(save_sample_path=None):
         "Linhares - ES",
         "240 m2",
         "Integração sala e cozinha",
+        "Família busca ambientes integrados",
+        "Conforto térmico, circulação fluida",
         "45 dias",
         "WhatsApp",
     ):

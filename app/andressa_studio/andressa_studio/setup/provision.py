@@ -164,6 +164,42 @@ def _migrate_unselected_draft_scopes():
         proposal.save(ignore_permissions=True)
 
 
+def _migrate_draft_payment_schedules():
+    """Populate only empty draft schedules; never overwrite negotiated or accepted terms."""
+    from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
+        DEFAULT_PAYMENT_MODE,
+    )
+    from andressa_studio.domain import DEFAULT_REMINDER_DAYS, default_payment_schedule
+
+    drafts = frappe.get_all(
+        "Proposta Andressa",
+        filters={"status": "Rascunho"},
+        pluck="name",
+    )
+    for name in drafts:
+        proposal = frappe.get_doc("Proposta Andressa", name)
+        if proposal.contract or proposal.payment_schedule or not proposal.total_amount:
+            continue
+        proposal.payment_mode = proposal.payment_mode or DEFAULT_PAYMENT_MODE
+        proposal.entry_due_date = proposal.entry_due_date or proposal.proposal_date or frappe.utils.today()
+        proposal.reminder_days_before = DEFAULT_REMINDER_DAYS
+        try:
+            rows = default_payment_schedule(
+                proposal.total_amount,
+                proposal.entry_amount,
+                proposal.entry_due_date,
+                DEFAULT_REMINDER_DAYS,
+            )
+        except ValueError:
+            continue
+        proposal.set("payment_schedule", [])
+        for row in rows:
+            proposal.append("payment_schedule", {**row, "amount": float(row["amount"])})
+        proposal.entry_amount = float(rows[0]["amount"])
+        proposal.installments = len(rows)
+        proposal.save(ignore_permissions=True)
+
+
 def after_install():
     _ensure_role()
     _ensure_system_settings()
@@ -180,6 +216,7 @@ def after_migrate():
     _ensure_role()
     _ensure_item()
     _migrate_unselected_draft_scopes()
+    _migrate_draft_payment_schedules()
     _ensure_print_formats()
     _grant_standard_permissions()
     _mark_setup_complete()

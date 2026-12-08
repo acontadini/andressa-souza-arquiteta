@@ -71,9 +71,12 @@
   .asa-signature { font-size: 8pt; font-weight: 700; letter-spacing: 1pt; text-transform: uppercase; margin-top: 6mm; color: #111111; border-top: 1px solid #d4d4d4; padding-top: 3.5mm; }
 
   /* Project & Priorities */
-  .asa-priorities { padding: 6mm 7mm 4mm; }
+  .asa-discovery-grid { display: table; width: 100%; table-layout: fixed; border-spacing: 4mm 0; margin: 4mm 0; }
+  .asa-discovery-grid > div { display: table-cell; vertical-align: top; }
+  .asa-discovery-grid p { font-size: 8.2pt; line-height: 1.42; margin-bottom: 0; }
+  .asa-priorities { padding: 5mm 7mm 3mm; }
   .asa-priorities ul { font-size: 0; }
-  .asa-priorities ul li { display: inline-block; width: 48.5%; vertical-align: top; font-size: 9pt; margin-right: 1.5%; }
+  .asa-priorities ul li { display: inline-block; width: 48.5%; vertical-align: top; font-size: 8.6pt; margin-right: 1.5%; }
 
   /* Scope */
   .asa-scope-list { margin-top: 4mm; font-size: 0; }
@@ -199,17 +202,16 @@
       <div class="asa-card"><div class="asa-label">Localização</div><div class="asa-value">{{ (ctx.project_location or 'A confirmar')|e }}</div></div>
       <div class="asa-card"><div class="asa-label">Área aproximada</div><div class="asa-value">{{ (ctx.project_area or 'A confirmar')|e }}</div></div>
     </div>
+    <div class="asa-discovery-grid">
+      <div class="asa-card"><h3>Briefing</h3><p class="asa-muted">{{ (ctx.briefing or 'O briefing será consolidado na etapa inicial com o cliente.')|e }}</p></div>
+      <div class="asa-card"><h3>Necessidades e expectativas</h3><p class="asa-muted">{{ (ctx.client_needs or 'As necessidades funcionais e expectativas serão detalhadas no levantamento.')|e }}</p></div>
+    </div>
     {% if ctx.priorities %}
     <div class="asa-dark-card asa-priorities">
       <h3>Necessidades e prioridades identificadas</h3>
       <ul class="asa-clean">
         {% for item in ctx.priorities %}<li>{{ item|e }}</li>{% endfor %}
       </ul>
-    </div>
-    {% else %}
-    <div class="asa-card">
-      <h3>Diretrizes do atendimento</h3>
-      <p class="asa-muted" style="margin-bottom:0">Os objetivos específicos, programa de necessidades e referências do espaço serão consolidados na etapa inicial de levantamento e briefing junto ao cliente.</p>
     </div>
     {% endif %}
     <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>03</span></div>
@@ -309,7 +311,7 @@
         {% if ctx.validity_days %}{{ ctx.validity_days }} dias{% endif %}
       </div>
     </div>
-    <h3>Condição de pagamento ({{ ctx.installments_count }} parcela{{ 's' if ctx.installments_count != 1 else '' }})</h3>
+    <h3>Condição de pagamento · {{ ctx.payment_mode|e }} ({{ ctx.installments_count }} parcela{{ 's' if ctx.installments_count != 1 else '' }})</h3>
     {% if ctx.installment_rows %}
       {% for term in ctx.installment_rows[:6] %}
       <div class="asa-payment-item">

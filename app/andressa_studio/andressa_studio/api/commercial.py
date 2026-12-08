@@ -3,12 +3,11 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, get_url, now_datetime, today
+from frappe.utils import add_days, cint, formatdate, get_url, now_datetime, today
 
 from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
     missing_final_requirements,
 )
-from andressa_studio.domain import split_installments
 
 
 def _contact(docname):
@@ -76,23 +75,37 @@ def public_proposal(token):
         frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
     doc = frappe.get_doc("Proposta Andressa", name)
     contact = frappe.get_doc("Contato Andressa", doc.contact)
-    installments = max(1, int(doc.installments or 1))
-    installment_values = (
-        [float(v) for v in split_installments(doc.total_amount, installments)]
-        if (doc.total_amount or 0) > 0
-        else []
-    )
+    schedule = [
+        {
+            "number": row.installment_number,
+            "description": row.description,
+            "due_date": row.due_date,
+            "amount": row.amount,
+            "is_entry": bool(row.is_entry),
+        }
+        for row in (doc.payment_schedule or [])
+    ]
     return {
         "name": doc.name,
         "client_name": contact.contact_name,
         "project_title": doc.get("project_title") or doc.get("project_type") or contact.desired_service or "Projeto de Arquitetura",
+        "project_type": doc.get("project_type") or "",
         "project_location": doc.get("project_location") or contact.city or "",
+        "project_area": doc.get("project_area") or "",
         "project_summary": doc.get("project_summary") or "",
+        "briefing": doc.get("briefing") or "",
+        "client_needs": doc.get("client_needs") or "",
+        "project_priorities": doc.get("project_priorities") or "",
         "valid_until": doc.valid_until,
         "estimated_days": doc.estimated_days,
         "total_amount": doc.total_amount,
-        "installments": installments,
-        "installment_values": installment_values,
+        "installments": len(schedule),
+        "payment_schedule": schedule,
+        "payment_notes": doc.get("payment_notes") or "",
+        "revision_terms": doc.get("revision_terms") or "",
+        "approval_terms": doc.get("approval_terms") or "",
+        "not_included": doc.get("not_included") or "",
+        "delivery_terms": doc.get("delivery_terms") or "",
         "currency": frappe.defaults.get_global_default("currency") or "BRL",
         "scope": [{"item_name": row.item_name, "description": row.description} for row in doc.scope if row.included],
         "status": doc.status,
@@ -139,6 +152,12 @@ def prepare_contract(proposal):
         return {"name": source.contract}
     contact = _contact(source.contact)
     contract = frappe.new_doc("Contrato Andressa")
+    source_schedule = list(source.payment_schedule or [])
+    if not source_schedule:
+        frappe.throw(_("A proposta precisa de um cronograma de pagamento antes do contrato."))
+    entry = next((row for row in source_schedule if cint(row.is_entry)), None)
+    if not entry:
+        frappe.throw(_("Marque a parcela de entrada na proposta antes do contrato."))
     contract.update({
         "proposal": source.name,
         "contact": contact.name,
@@ -149,17 +168,17 @@ def prepare_contract(proposal):
         "city": contact.city,
         "contract_date": today(),
         "total_amount": source.total_amount,
-        "entry_amount": split_installments(source.total_amount, source.installments)[0],
+        "entry_amount": entry.amount,
     })
-    values = split_installments(source.total_amount, source.installments)
-    for index, amount in enumerate(values, 1):
+    for index, term in enumerate(source_schedule, 1):
         contract.append("installments", {
             "installment_number": index,
-            "description": "Entrada" if index == 1 else f"Parcela {index}",
-            "due_date": add_days(today(), 7 + (index - 1) * 30),
-            "amount": amount,
-            "is_entry": 1 if index == 1 else 0,
+            "description": term.description,
+            "due_date": term.due_date,
+            "amount": term.amount,
+            "is_entry": cint(term.is_entry),
             "status": "Pendente",
+            "reminder_date": term.reminder_date or add_days(term.due_date, -3),
         })
     contract.insert()
     source.db_set("contract", contract.name)
@@ -241,23 +260,47 @@ def mark_signed(contract, signed_contract_pdf, signed_on):
 @frappe.whitelist()
 def contract_context(contract):
     doc = frappe.get_doc("Contrato Andressa", contract)
-    entry = next((row for row in doc.installments if row.is_entry), None)
-    due = entry.due_date if entry else None
     phone = ''.join(ch for ch in (doc.whatsapp or '') if ch.isdigit())
     if phone and not phone.startswith('55'):
         phone = '55' + phone
-    message = quote(f"Olá, {doc.client_name}. Lembrete: a entrada do contrato {doc.name} vence em {frappe.utils.formatdate(due)}. Saldo: {frappe.utils.fmt_money(doc.entry_balance)}.")
+    terms = []
+    for row in doc.installments:
+        completed = bool(row.reminder_completed_on)
+        due = bool(row.due_date and not completed and frappe.utils.getdate(today()) <= frappe.utils.getdate(row.due_date) <= frappe.utils.add_days(today(), 3))
+        message = quote(
+            f"Olá, {doc.client_name}. Lembrete: {row.description.lower()} do contrato {doc.name} "
+            f"vence em {formatdate(row.due_date)}. Valor: {frappe.utils.fmt_money(row.amount)}."
+        )
+        terms.append({
+            "name": row.name,
+            "description": row.description,
+            "due_date": row.due_date,
+            "amount": row.amount,
+            "status": row.status,
+            "reminder_due": due,
+            "whatsapp_url": f"https://wa.me/{phone}?text={message}" if phone else None,
+        })
+    entry = next((row for row in doc.installments if row.is_entry), None)
+    due_term = next((row for row in terms if row["reminder_due"]), None)
     return {
         "status": doc.status,
         "signed": bool(doc.signed_on),
-        "due_date": due,
-        "reminder_due": bool(due and not doc.reminder_completed_on and frappe.utils.getdate(today()) <= frappe.utils.getdate(due) <= frappe.utils.add_days(today(), 3)),
-        "whatsapp_url": f"https://wa.me/{phone}?text={message}" if phone else None,
+        "due_date": entry.due_date if entry else None,
+        "reminder_due": bool(due_term),
+        "reminder_installment": due_term["name"] if due_term else None,
+        "whatsapp_url": due_term["whatsapp_url"] if due_term else None,
+        "installments": terms,
         "pdf_url": f"/api/method/frappe.utils.print_format.download_pdf?doctype=Contrato%20Andressa&name={quote(doc.name)}&format=Contrato%20Andressa",
     }
 
 
 @frappe.whitelist()
-def complete_reminder(contract):
-    frappe.db.set_value("Contrato Andressa", contract, "reminder_completed_on", today())
+def complete_reminder(contract, installment=None):
+    if installment:
+        row = frappe.get_doc("Parcela Contrato", installment)
+        if row.parent != contract:
+            frappe.throw(_("A parcela não pertence ao contrato informado."))
+        frappe.db.set_value("Parcela Contrato", installment, "reminder_completed_on", today())
+    else:
+        frappe.db.set_value("Contrato Andressa", contract, "reminder_completed_on", today())
     return {"completed_on": today()}

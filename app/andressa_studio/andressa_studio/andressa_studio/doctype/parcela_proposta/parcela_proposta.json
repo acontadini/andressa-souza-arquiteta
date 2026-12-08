@@ -1,0 +1,75 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-06 20:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "installment_number",
+    "description",
+    "due_date",
+    "amount",
+    "is_entry",
+    "reminder_date"
+  ],
+  "fields": [
+    {
+      "fieldname": "installment_number",
+      "fieldtype": "Int",
+      "label": "Nº",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "description",
+      "fieldtype": "Data",
+      "label": "Descrição",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "due_date",
+      "fieldtype": "Date",
+      "label": "Vencimento",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "amount",
+      "fieldtype": "Currency",
+      "label": "Valor",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "is_entry",
+      "fieldtype": "Check",
+      "label": "Entrada",
+      "default": "0",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "reminder_date",
+      "fieldtype": "Date",
+      "label": "Lembrar em",
+      "read_only": 1,
+      "in_list_view": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "issingle": 0,
+  "links": [],
+  "modified": "2026-12-06 20:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Andressa Studio",
+  "name": "Parcela Proposta",
+  "owner": "Administrator",
+  "permissions": [],
+  "quick_entry": 0,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

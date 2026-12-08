@@ -222,7 +222,7 @@
       if (context.reminder_due) {
         frm.add_custom_button("Lembrar pelo WhatsApp", () => window.open(context.whatsapp_url, "_blank", "noopener"));
         frm.add_custom_button("Marcar lembrete concluído", async () => {
-          await call(`${API.commercial}.complete_reminder`, { contract: frm.doc.name });
+          await call(`${API.commercial}.complete_reminder`, { contract: frm.doc.name, installment: context.reminder_installment });
           await frm.reload_doc();
         });
       }

@@ -6,7 +6,7 @@ import frappe
 def run():
     required_doctypes = [
         "Contato Andressa", "Proposta Andressa", "Contrato Andressa",
-        "Conta a Pagar Andressa", "Banco de Conteudo", "Publicacao Andressa",
+        "Conta a Pagar Andressa", "Banco de Conteudo", "Publicacao Andressa", "Parcela Proposta",
     ]
     required_pages = ["andressa-inicio", "andressa-recebimentos", "andressa-clientes"]
     failures = []
@@ -25,7 +25,7 @@ def run():
         frappe.throw("Falha no smoke test:\n" + "\n".join(failures))
     return {
         "status": "ok",
-        "version": "1.0.0",
+        "version": "1.1.1",
         "doctypes": len(required_doctypes),
         "pages": len(required_pages),
         "business_records": {
