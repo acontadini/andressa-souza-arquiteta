@@ -8,6 +8,13 @@ from frappe.utils import add_days, cint, formatdate, get_url, now_datetime, toda
 from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
     missing_final_requirements,
 )
+from andressa_studio.domain import acceptance_code, is_public_site_url
+
+
+def _format_brl(value):
+    amount = float(value or 0)
+    formatted = f"{amount:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {formatted}"
 
 
 def _contact(docname):
@@ -59,6 +66,24 @@ def mark_proposal_sent(proposal):
 
 
 @frappe.whitelist()
+def create_revision(proposal):
+    """Nova proposta em rascunho a partir de uma já enviada (que está congelada)."""
+    source = frappe.get_doc("Proposta Andressa", proposal)
+    if source.status == "Rascunho":
+        frappe.throw(_("A proposta ainda é rascunho e pode ser editada diretamente."))
+    revision = frappe.copy_doc(source)
+    revision.status = "Rascunho"
+    revision.accepted_at = None
+    revision.accepted_ip = None
+    revision.contract = None
+    revision.proposal_date = today()
+    revision.valid_until = add_days(today(), 15)
+    revision.entry_due_date = today()
+    revision.insert()
+    return {"name": revision.name}
+
+
+@frappe.whitelist()
 def register_acceptance(proposal):
     doc = frappe.get_doc("Proposta Andressa", proposal)
     if doc.status not in ("Enviada", "Aceita"):
@@ -77,6 +102,8 @@ def public_proposal(token):
     if not name:
         frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
     doc = frappe.get_doc("Proposta Andressa", name)
+    if doc.status not in ("Enviada", "Aceita", "Contrato preparado"):
+        frappe.throw(_("Link de proposta indisponível."), frappe.PermissionError)
     contact = frappe.get_doc("Contato Andressa", doc.contact)
     schedule = [
         {
@@ -128,8 +155,20 @@ def proposal_context(proposal):
     doc = frappe.get_doc("Proposta Andressa", proposal)
     contact = _contact(doc.contact)
     public_site_url = (frappe.conf.get("public_site_url") or get_url()).rstrip("/")
-    link = f"{public_site_url}/aceite-proposta?token={quote(doc.acceptance_token)}"
-    text = quote(f"Olá, {contact.contact_name}! Sua proposta {doc.name} está pronta. Veja o PDF e registre o aceite aqui: {link}")
+    code = acceptance_code(doc.acceptance_token)
+    # Sem URL pública (instalação local), nenhum link de aceite vai para o
+    # cliente: o aceite é pelo botão do PDF, que abre o WhatsApp.
+    link = (
+        f"{public_site_url}/aceite-proposta?token={quote(doc.acceptance_token or '')}"
+        if doc.acceptance_token and is_public_site_url(public_site_url)
+        else None
+    )
+    text = quote(
+        f"Olá, {contact.contact_name}! Segue a proposta {doc.name} "
+        f"({_format_brl(doc.total_amount)}), em PDF nesta conversa. "
+        f"Para aceitar, toque em \u201cAceitar pelo WhatsApp\u201d na última página do PDF "
+        f"ou responda ACEITO com o código de conferência {code}."
+    )
     phone = ''.join(ch for ch in (contact.whatsapp or '') if ch.isdigit())
     if phone and not phone.startswith('55'):
         phone = '55' + phone
@@ -137,6 +176,7 @@ def proposal_context(proposal):
     encoded_name = quote(doc.name)
     return {
         "acceptance_url": link,
+        "acceptance_code": code,
         "whatsapp_url": f"https://wa.me/{phone}?text={text}" if phone else None,
         "print_url": f"/printview?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
         "pdf_url": f"/api/method/frappe.utils.print_format.download_pdf?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
