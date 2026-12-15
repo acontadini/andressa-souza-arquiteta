@@ -128,31 +128,35 @@
       renderProposalScopePicker(frm);
       if (frm.is_new()) return;
       const context = await call(`${API.commercial}.proposal_context`, { proposal: frm.doc.name });
-      if (frm.doc.status === "Rascunho") {
-        if (context.is_complete) {
-          frm.set_intro("Proposta completa: pronta para visualizar, gerar PDF final e enviar pelo WhatsApp.", "blue");
-        } else {
-          frm.set_intro("Rascunho em elaboração: o PDF atual sairá identificado como prévia incompleta até preencher valor, parcelas, datas e ao menos um serviço.", "orange");
+      const isDraft = frm.doc.status === "Rascunho";
+      if (isDraft && context.is_complete) {
+        frm.set_intro("Proposta completa: baixe o PDF final e marque como enviada. Depois de enviada ela congela, e o aceite do cliente chega pelo botão de WhatsApp da última página do PDF.", "blue");
+      } else if (isDraft) {
+        frm.set_intro("Rascunho em elaboração: a prévia do PDF sai identificada como incompleta e sem botão de aceite até preencher todos os itens.", "orange");
+      } else {
+        frm.set_intro(`Proposta ${frm.doc.status.toLowerCase()} e congelada: o PDF baixado é sempre o mesmo que o cliente recebeu. Para mudar qualquer valor, use "Criar revisão". Código de conferência do aceite: ${context.acceptance_code}.`, "blue");
+        for (const field of ["contact", "project_title", "project_type", "project_location", "project_area", "project_summary", "briefing", "client_needs", "project_priorities", "proposal_date", "valid_until", "estimated_days", "total_amount", "payment_mode", "entry_amount", "entry_due_date", "installments", "payment_notes", "preliminary_deadline", "execution_deadline", "revision_terms", "approval_terms", "not_included", "delivery_terms", "scope", "payment_schedule"]) {
+          frm.set_df_property(field, "read_only", 1);
         }
       }
       frm.add_custom_button("Visualizar proposta", () => window.open(context.print_url, "_blank", "noopener"));
-      frm.add_custom_button("Gerar PDF", () => window.open(context.pdf_url, "_blank", "noopener"));
-      if (frm.doc.status === "Rascunho") {
-        frm.add_custom_button("Enviar pelo WhatsApp", async () => {
-          const total = Number(frm.doc.total_amount || 0);
-          const installments = Number(frm.doc.installments || 0);
-          const selected = (frm.doc.scope || []).some((row) => Number(row.included || 0) === 1);
-          if (!frm.doc.contact || total <= 0 || !selected || installments < 1 || !frm.doc.proposal_date || !frm.doc.valid_until) {
-            frappe.msgprint("Preencha cliente, datas, valor total positivo, parcelas e selecione ao menos um serviço antes de enviar.");
-            return;
-          }
+      if (isDraft && !context.is_complete) {
+        frm.add_custom_button("Gerar prévia do PDF", () => window.open(context.pdf_url, "_blank", "noopener"));
+      }
+      if (isDraft && context.is_complete) {
+        frm.add_custom_button("Baixar PDF e marcar como enviada", async () => {
           if (frm.is_dirty()) await frm.save();
+          window.open(context.pdf_url, "_blank", "noopener");
           const sentContext = await call(`${API.commercial}.mark_proposal_sent`, { proposal: frm.doc.name });
-          if (sentContext?.whatsapp_url || context.whatsapp_url) {
-            window.open(sentContext?.whatsapp_url || context.whatsapp_url, "_blank", "noopener");
+          frappe.msgprint("Proposta marcada como enviada e congelada. Anexe o PDF baixado na conversa do WhatsApp que vai abrir.");
+          if (sentContext?.whatsapp_url) {
+            window.open(sentContext.whatsapp_url, "_blank", "noopener");
           }
           await frm.reload_doc();
         });
+      }
+      if (!isDraft) {
+        frm.add_custom_button("Baixar PDF enviado", () => window.open(context.pdf_url, "_blank", "noopener"));
       }
       if (frm.doc.status === "Enviada") {
         frm.add_custom_button("Registrar aceite", async () => {
@@ -164,6 +168,12 @@
         frm.add_custom_button("Preparar contrato", async () => {
           const result = await call(`${API.commercial}.prepare_contract`, { proposal: frm.doc.name });
           go("Contrato Andressa", result.name);
+        });
+      }
+      if (!isDraft) {
+        frm.add_custom_button("Criar revisão", async () => {
+          const result = await call(`${API.commercial}.create_revision`, { proposal: frm.doc.name });
+          go("Proposta Andressa", result.name);
         });
       }
     },
@@ -223,7 +233,8 @@
     const wrapper = frm.fields_dict.scope_picker?.$wrapper;
     if (!wrapper) return;
     const selected = new Set((frm.doc.scope || []).filter((row) => Number(row.included) === 1).map((row) => row.item_name));
-    wrapper.html(`<div class="asa-scope-picker">${PROPOSAL_SERVICES.map((service) => `<label class="asa-scope-option"><input type="checkbox" class="asa-scope-checkbox" data-service="${escapeHtml(service)}" ${selected.has(service) ? "checked" : ""}><span>${escapeHtml(service)}</span></label>`).join("")}</div>`);
+    const frozen = !frm.is_new() && frm.doc.status !== "Rascunho";
+    wrapper.html(`<div class="asa-scope-picker">${PROPOSAL_SERVICES.map((service) => `<label class="asa-scope-option"><input type="checkbox" class="asa-scope-checkbox" data-service="${escapeHtml(service)}" ${selected.has(service) ? "checked" : ""} ${frozen ? "disabled" : ""}><span>${escapeHtml(service)}</span></label>`).join("")}</div>`);
     wrapper.find(".asa-scope-checkbox").on("change", function () {
       let row = (frm.doc.scope || []).find((item) => item.item_name === this.dataset.service);
       if (!row) {

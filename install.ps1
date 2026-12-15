@@ -50,7 +50,7 @@ if (-not (Test-Path '.env')) {
 COMPOSE_PROJECT_NAME=andressa_v1
 ERPNEXT_VERSION=v15.128.0
 CUSTOM_IMAGE=andressa-souza-arquiteta
-CUSTOM_TAG=1.2.9
+CUSTOM_TAG=1.2.10
 SITE_NAME=andressa-v1.localhost
 HTTP_PORT=8091
 DB_ROOT_PASSWORD=$dbPassword
@@ -125,7 +125,7 @@ try {
     Invoke-DockerCompose -ComposeArguments @('--profile','test','run','--rm','ui-tests')
   }
 
-  $state = [ordered]@{ version='1.2.9'; installer_revision='1.2.9'; installed_at=(Get-Date).ToString('o'); project='andressa_v1'; site='andressa-v1.localhost'; port=8091; browser_tests=(-not $SkipBrowserTests) }
+  $state = [ordered]@{ version='1.2.10'; installer_revision='1.2.10'; installed_at=(Get-Date).ToString('o'); project='andressa_v1'; site='andressa-v1.localhost'; port=8091; browser_tests=(-not $SkipBrowserTests) }
   $state | ConvertTo-Json | Set-Content -Encoding UTF8 '.install-state.json'
   Step 'Instalacao concluida e validada'
   Write-Host 'URL: http://localhost:8091/app/andressa-inicio' -ForegroundColor Green

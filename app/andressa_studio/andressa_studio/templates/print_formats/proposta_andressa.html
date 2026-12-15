@@ -366,13 +366,20 @@
     <div class="asa-cta-copy">
       <div class="asa-eyebrow">08 · Próximos passos e contato</div>
       <h1>Vamos tirar este projeto do papel?</h1>
-      <p>Estando de acordo com o escopo, o investimento e os prazos apresentados, registre seu aceite pelo link oficial da proposta ou fale diretamente pelo WhatsApp. Na sequência, preparamos o contrato formal para assinatura.</p>
+      {% if ctx.is_draft_incomplete %}
+      <p>Esta é uma prévia em elaboração. A proposta final, com o aceite, é enviada após a conferência de todos os itens.</p>
+      {% else %}
+      <p>Estando de acordo com o escopo, o investimento e os prazos apresentados, registre seu aceite pelo botão abaixo: ele abre o WhatsApp com a mensagem pronta, incluindo o código de conferência {{ ctx.acceptance_code|e }}. Na sequência, preparamos o contrato formal para assinatura.</p>
+      {% endif %}
       <div class="asa-cta-actions">
+        {% if ctx.whatsapp_accept_url and not ctx.is_draft_incomplete %}
+        <a class="asa-cta-btn" href="{{ ctx.whatsapp_accept_url|e }}">Aceitar pelo WhatsApp</a>
+        {% endif %}
         {% if ctx.acceptance_url and not ctx.is_draft_incomplete %}
-        <a class="asa-cta-btn" href="{{ ctx.acceptance_url|e }}">Aceitar proposta</a>
+        <a class="asa-cta-btn is-outline" href="{{ ctx.acceptance_url|e }}">Aceitar online</a>
         {% endif %}
         {% if ctx.whatsapp_url %}
-        <a class="asa-cta-btn is-outline" href="{{ ctx.whatsapp_url|e }}">Falar pelo WhatsApp</a>
+        <a class="asa-cta-btn is-outline" href="{{ ctx.whatsapp_url|e }}">Tirar dúvida pelo WhatsApp</a>
         {% endif %}
       </div>
       <div class="asa-cta-contact">
