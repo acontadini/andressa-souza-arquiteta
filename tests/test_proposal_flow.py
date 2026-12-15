@@ -121,3 +121,30 @@ def test_sent_pdf_is_attached_to_the_proposal():
 def test_contract_context_compares_dates_with_dates():
     commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
     assert "getdate(today()) <= getdate(row.due_date) <= getdate(add_days(today(), 3))" in commercial
+
+
+def test_contract_template_has_full_clauses_from_the_model():
+    template = (APP / "templates/print_formats/contrato_andressa.html").read_text(encoding="utf-8")
+    for clause in ("Cláusula Primeira", "Cláusula Quarta", "Cláusula Oitava"):
+        assert clause in template
+    assert "build_contract_context" in template
+    assert "Testemunha 1" in template
+    assert "CD" not in template
+    provision = (APP / "setup/provision.py").read_text(encoding="utf-8")
+    assert "contrato_andressa.html" in provision
+    hooks = (APP / "hooks.py").read_text(encoding="utf-8")
+    assert "build_contract_context" in hooks
+
+
+def test_contract_defaults_are_editable_settings():
+    import json
+
+    settings = json.loads(
+        (APP / "andressa_studio/doctype/integracoes_andressa/integracoes_andressa.json").read_text(encoding="utf-8")
+    )
+    fields = {field["fieldname"]: field for field in settings["fields"]}
+    for name in ("office_legal_name", "office_document", "office_cau", "contract_late_fee_percent",
+                 "extra_revision_amount", "termination_percent", "contract_forum"):
+        assert name in fields, name
+    assert fields["contract_late_fee_percent"]["default"] == "20"
+    assert fields["termination_percent"]["default"] == "75"

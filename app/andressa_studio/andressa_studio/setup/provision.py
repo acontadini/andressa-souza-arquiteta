@@ -103,14 +103,9 @@ def _ensure_payment_modes():
 
 
 def _print_template(kind):
-    if kind == "proposal":
-        template_path = Path(frappe.get_app_path("andressa_studio", "templates", "print_formats", "proposta_andressa.html"))
-        return template_path.read_text(encoding="utf-8")
-    logo = """<div class='asa-print-brand'><img src='{{ frappe.utils.get_url("/assets/andressa_studio/images/andressa-logo.svg") }}' alt='Andressa Souza Arquiteta'></div>"""
-    style = """<style>
-    .print-format{font-family:Arial,sans-serif;color:#171717;line-height:1.5}.asa-print-brand{border-bottom:2px solid #111;padding-bottom:16px;margin-bottom:24px}.asa-print-brand img{display:block;width:280px;height:auto}.asa-title{font-family:Georgia,serif;font-size:28px;margin:4px 0 10px}.asa-kicker{font-size:10px;letter-spacing:.16em;color:#666}.asa-meta{color:#555;margin:4px 0}.asa-section{margin:22px 0}.asa-section h2{font:18px Georgia,serif;margin:0 0 8px;border-bottom:1px solid #bbb;padding-bottom:6px}.asa-table{width:100%;border-collapse:collapse}.asa-table th,.asa-table td{padding:8px;border-bottom:1px solid #ddd;text-align:left}.asa-value{background:#f2f2f2;padding:14px;margin:16px 0}.asa-value strong{font-size:18px}@media print{.print-format{padding:0}.asa-section,.asa-value{break-inside:avoid}}</style>"""
-    body = """<h1 class='asa-title'>Contrato {{ doc.name }}</h1><p>Contratante: <b>{{ doc.client_name }}</b> · CPF {{ doc.cpf }}</p><p>Endereço: {{ doc.address_line }}, {{ doc.address_number }}{% if doc.address_complement %}, {{ doc.address_complement }}{% endif %} · {{ doc.city }}/{{ doc.state }}</p><div class='asa-box'><b>Objeto</b><br>Prestação de serviços de arquitetura conforme escopo da proposta {{ doc.proposal }}.</div><h3>Valores e vencimentos</h3><table class='asa-table'><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>{% for row in doc.installments %}<tr><td>{{ row.description }}</td><td>{{ frappe.utils.formatdate(row.due_date) }}</td><td>{{ frappe.utils.fmt_money(row.amount) }}</td></tr>{% endfor %}</table><p>Valor total: <b>{{ frappe.utils.fmt_money(doc.total_amount) }}</b>.</p><p>O projeto será liberado após a quitação integral da entrada.</p><div class='asa-sign'>{{ doc.client_name }}<br>Contratante</div>"""
-    return style + logo + body
+    filename = "proposta_andressa.html" if kind == "proposal" else "contrato_andressa.html"
+    template_path = Path(frappe.get_app_path("andressa_studio", "templates", "print_formats", filename))
+    return template_path.read_text(encoding="utf-8")
 
 
 def _ensure_print_formats():

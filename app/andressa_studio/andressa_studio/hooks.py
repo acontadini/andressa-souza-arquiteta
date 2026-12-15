@@ -31,5 +31,6 @@ website_route_rules = [
 jinja = {
     "methods": [
         "andressa_studio.proposal_print.build_proposal_context",
+        "andressa_studio.contract_print.build_contract_context",
     ]
 }
