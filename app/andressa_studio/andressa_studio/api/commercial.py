@@ -3,7 +3,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, formatdate, get_url, now_datetime, today
+from frappe.utils import add_days, cint, formatdate, get_url, getdate, now_datetime, today
 
 from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
     missing_final_requirements,
@@ -55,6 +55,59 @@ def create_proposal(contact):
     return {"name": proposal.name, "reused": False}
 
 
+def _sent_pdf_filename(doc):
+    return f"Proposta-{doc.name}.pdf"
+
+
+def _existing_sent_pdf(doc):
+    return frappe.db.get_value(
+        "File",
+        {
+            "attached_to_doctype": "Proposta Andressa",
+            "attached_to_name": doc.name,
+            "file_name": _sent_pdf_filename(doc),
+        },
+        ["name", "file_url"],
+        as_dict=True,
+    )
+
+
+def _attach_sent_pdf(doc):
+    """Gera o PDF final uma única vez e anexa à proposta.
+
+    É o documento que o cliente recebeu e aprovou: fica guardado na proposta
+    para resgate fácil, sem depender de regenerar depois.
+    """
+    existing = _existing_sent_pdf(doc)
+    if existing:
+        return existing
+    from frappe.utils.file_manager import save_file
+
+    content = frappe.get_print(
+        "Proposta Andressa",
+        doc.name,
+        "Proposta Andressa",
+        as_pdf=True,
+        pdf_generator="wkhtmltopdf",
+    )
+    saved = save_file(
+        _sent_pdf_filename(doc),
+        content,
+        "Proposta Andressa",
+        doc.name,
+        is_private=1,
+    )
+    return {"name": saved.name, "file_url": saved.file_url}
+
+
+@frappe.whitelist()
+def ensure_sent_pdf(proposal):
+    doc = frappe.get_doc("Proposta Andressa", proposal)
+    if doc.status == "Rascunho":
+        frappe.throw(_("O PDF final só é anexado depois que a proposta é enviada."))
+    return _attach_sent_pdf(doc)
+
+
 @frappe.whitelist()
 def mark_proposal_sent(proposal):
     doc = frappe.get_doc("Proposta Andressa", proposal)
@@ -65,6 +118,7 @@ def mark_proposal_sent(proposal):
         frappe.throw(_("Complete a proposta antes de enviar: {0}.").format(", ".join(missing)))
     doc.status = "Enviada"
     doc.save()
+    _attach_sent_pdf(doc)
     return proposal_context(doc.name)
 
 
@@ -96,6 +150,12 @@ def register_acceptance(proposal):
         doc.accepted_at = now_datetime()
         doc.accepted_ip = frappe.local.request_ip
         doc.save(ignore_permissions=True)
+    try:
+        _attach_sent_pdf(doc)
+    except Exception:
+        # O aceite não pode travar por causa do anexo; o botão de baixar
+        # gera e anexa na primeira vez que for usado.
+        frappe.log_error(title="Falha ao anexar PDF aprovado", message=frappe.get_traceback())
     return {"name": doc.name, "accepted_at": doc.accepted_at}
 
 
@@ -180,6 +240,7 @@ def proposal_context(proposal):
     return {
         "acceptance_url": link,
         "acceptance_code": code,
+        "sent_pdf_url": (_existing_sent_pdf(doc) or {}).get("file_url"),
         "whatsapp_url": f"https://wa.me/{phone}?text={text}" if phone else None,
         "print_url": f"/printview?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
         "pdf_url": f"/api/method/frappe.utils.print_format.download_pdf?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
@@ -326,7 +387,7 @@ def contract_context(contract):
     terms = []
     for row in doc.installments:
         completed = bool(row.reminder_completed_on)
-        due = bool(row.due_date and not completed and frappe.utils.getdate(today()) <= frappe.utils.getdate(row.due_date) <= frappe.utils.add_days(today(), 3))
+        due = bool(row.due_date and not completed and getdate(today()) <= getdate(row.due_date) <= getdate(add_days(today(), 3)))
         message = quote(
             f"Olá, {doc.client_name}. Lembrete: {row.description.lower()} do contrato {doc.name} "
             f"vence em {formatdate(row.due_date)}. Valor: {frappe.utils.fmt_money(row.amount)}."

@@ -146,9 +146,9 @@
       if (isDraft && context.is_complete) {
         frm.add_custom_button("Baixar PDF e marcar como enviada", async () => {
           if (frm.is_dirty()) await frm.save();
-          window.open(context.pdf_url, "_blank", "noopener");
           const sentContext = await call(`${API.commercial}.mark_proposal_sent`, { proposal: frm.doc.name });
-          frappe.msgprint("Proposta marcada como enviada e congelada. Anexe o PDF baixado na conversa do WhatsApp que vai abrir.");
+          window.open(sentContext.sent_pdf_url || context.pdf_url, "_blank", "noopener");
+          frappe.msgprint("Proposta marcada como enviada e congelada, com o PDF final anexado nela. Anexe o PDF baixado na conversa do WhatsApp que vai abrir.");
           if (sentContext?.whatsapp_url) {
             window.open(sentContext.whatsapp_url, "_blank", "noopener");
           }
@@ -156,7 +156,10 @@
         });
       }
       if (!isDraft) {
-        frm.add_custom_button("Baixar PDF enviado", () => window.open(context.pdf_url, "_blank", "noopener"));
+        frm.add_custom_button("Baixar PDF enviado", async () => {
+          const sent = await call(`${API.commercial}.ensure_sent_pdf`, { proposal: frm.doc.name });
+          window.open(sent.file_url || context.pdf_url, "_blank", "noopener");
+        });
       }
       if (frm.doc.status === "Enviada") {
         frm.add_custom_button("Registrar aceite", async () => {
