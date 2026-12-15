@@ -65,9 +65,17 @@ houver URL pública.
   contrato avisa o que falta. Antes, o botão quebrava sempre: o contrato
   exigia dados que o contato nem tinha como guardar.
 
+- PDF final anexado na proposta ao enviar (pedido do Andrey): arquivo
+  privado `Proposta-ASA-PROP-....pdf`, gerado uma única vez no servidor;
+  "Baixar PDF enviado" abre o anexo. Propostas anteriores ganham o anexo ao
+  registrar o aceite ou no primeiro clique em baixar.
+- Correção do erro ao abrir o contrato (pré-existente): `contract_context`
+  comparava data com texto e quebrava com `TypeError` quando o contrato
+  tinha parcelas; corrigido e auditado como caso único.
+
 ## Validação
 
-- Suíte local completa: 34/35. A única falha é a pré-existente de
+- Suíte local completa: 36/37. A única falha é a pré-existente de
   `tests/test_v111.py` (template de 9 páginas esperado, hoje 10), já presente
   na main e fora do escopo.
 - Template do PDF renderizado localmente nos cenários final (botão de
