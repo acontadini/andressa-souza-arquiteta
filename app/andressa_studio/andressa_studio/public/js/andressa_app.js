@@ -250,7 +250,16 @@
     refresh: async function (frm) {
       if (frm.is_new()) return;
       const context = await call(`${API.commercial}.contract_context`, { contract: frm.doc.name });
+      if (frm.doc.status === "Rascunho" && (context.missing_fields || []).length) {
+        frm.set_intro(`Contrato em rascunho: complete ${context.missing_fields.join(", ")} para gerar o PDF.`, "orange");
+      }
       frm.add_custom_button("Gerar PDF", async () => {
+        if (frm.is_dirty()) await frm.save();
+        const fresh = await call(`${API.commercial}.contract_context`, { contract: frm.doc.name });
+        if ((fresh.missing_fields || []).length) {
+          frappe.msgprint(`Complete os dados do cliente antes de gerar o contrato: ${fresh.missing_fields.join(", ")}.`);
+          return;
+        }
         await call(`${API.commercial}.mark_contract_generated`, { contract: frm.doc.name });
         window.open(context.pdf_url, "_blank", "noopener");
         await frm.reload_doc();

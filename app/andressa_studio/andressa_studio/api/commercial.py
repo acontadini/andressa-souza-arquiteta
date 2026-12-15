@@ -8,6 +8,9 @@ from frappe.utils import add_days, cint, formatdate, get_url, now_datetime, toda
 from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
     missing_final_requirements,
 )
+from andressa_studio.andressa_studio.doctype.contrato_andressa.contrato_andressa import (
+    missing_contract_data,
+)
 from andressa_studio.domain import acceptance_code, is_public_site_url
 
 
@@ -206,9 +209,16 @@ def prepare_contract(proposal):
         "contact": contact.name,
         "status": "Rascunho",
         "client_name": contact.contact_name,
+        "cpf": contact.get("cpf"),
         "whatsapp": contact.whatsapp,
         "email": contact.email,
+        "address_line": contact.get("address_line"),
+        "address_number": contact.get("address_number"),
+        "address_complement": contact.get("address_complement"),
+        "district": contact.get("district"),
         "city": contact.city,
+        "state": contact.get("state"),
+        "postal_code": contact.get("postal_code"),
         "contract_date": today(),
         "total_amount": source.total_amount,
         "entry_amount": entry.amount,
@@ -232,6 +242,13 @@ def prepare_contract(proposal):
 @frappe.whitelist()
 def mark_contract_generated(contract):
     doc = frappe.get_doc("Contrato Andressa", contract)
+    missing = missing_contract_data(doc)
+    if missing:
+        frappe.throw(
+            "Complete os dados do cliente antes de gerar o contrato: "
+            + ", ".join(missing)
+            + "."
+        )
     if doc.status == "Rascunho":
         doc.status = "Gerado"
         doc.save()
@@ -327,6 +344,7 @@ def contract_context(contract):
     due_term = next((row for row in terms if row["reminder_due"]), None)
     return {
         "status": doc.status,
+        "missing_fields": missing_contract_data(doc),
         "signed": bool(doc.signed_on),
         "due_date": entry.due_date if entry else None,
         "reminder_due": bool(due_term),
