@@ -178,7 +178,7 @@ test('Criar proposta salva rascunho vazio e reutiliza a proposta', async ({ page
   console.log('ASA-DIAGNOSTICO sobreposicoes:', JSON.stringify(overlappingPairs));
   expect(overlappingPairs).toEqual([]);
   const pdfResponsePromise = page.context().waitForEvent('response', response => response.url().includes('/api/method/frappe.utils.print_format.download_pdf'));
-  await page.getByRole('button', { name: 'Gerar PDF' }).click();
+  await page.getByRole('button', { name: 'Gerar prévia do PDF' }).click();
   const pdfResponse = await pdfResponsePromise;
   expect(pdfResponse.status()).toBe(200);
   expect(pdfResponse.headers()['content-type']).toContain('application/pdf');
