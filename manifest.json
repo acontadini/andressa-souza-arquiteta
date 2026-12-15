@@ -27,7 +27,7 @@
     "n8n"
   ],
   "tests": {
-    "static_and_unit": 35,
+    "static_and_unit": 37,
     "browser_suite": "6/6 in 1.1.4 (install completed 2026-12-09); 1.2.0 ran 6/7 (Painel do dia page JS not loaded, fixed in 1.2.1); 1.2.1 ran 7/7 (install completed 2026-12-09); 1.2.2 not yet run; 1.2.3 not yet run; 1.2.4 not yet run; 1.2.5 not yet run; 1.2.6 not yet run; 1.2.7 not yet run; 1.2.8 not yet run; 1.2.9 ran 7/7 (install validated 2026-12-15); 1.2.10 not yet run",
     "install_gate": true,
     "powershell_5_1_compatibility": "PowerShell 5.1 parser passed: install.ps1, verify.ps1, backup.ps1, rollback.ps1",
@@ -56,8 +56,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 33228,
-      "sha256": "de399e81156d9106ba1d76a6272b274d44f0f026c189fcb7c9e714e8a3591861"
+      "bytes": 34034,
+      "sha256": "14e0c98770766f1c92e3195f446fb67f32e57aba22076c64e4c56b981cdd2c54"
     },
     {
       "path": "CONSOLIDACAO-1.1.1.md",
@@ -91,8 +91,8 @@
     },
     {
       "path": "CONSOLIDACAO-1.2.10.md",
-      "bytes": 4894,
-      "sha256": "217484e0f1792d6069729b7e08e35c58a33b6ca85e76467c44fb952a49f3718c"
+      "bytes": 5376,
+      "sha256": "d06f0497cf6d0d0366c5bb52580ddf11c986002587fa23d0efcb5d3b67329aa5"
     },
     {
       "path": "CONSOLIDACAO-1.2.2.md",
@@ -391,8 +391,8 @@
     },
     {
       "path": "app/andressa_studio/andressa_studio/api/commercial.py",
-      "bytes": 15046,
-      "sha256": "f7500617210192547735eb656093ca66cc7abcbbcd9dd3470d3a46364c562b5d"
+      "bytes": 16795,
+      "sha256": "93ca75dab272b28d5953fae40443ff2984d09958932db2e4797c3896bbf51df4"
     },
     {
       "path": "app/andressa_studio/andressa_studio/api/dashboard.py",
@@ -486,8 +486,8 @@
     },
     {
       "path": "app/andressa_studio/andressa_studio/public/js/andressa_app.js",
-      "bytes": 18507,
-      "sha256": "8e72f1e825dc6dc6108163140bd89aca6036eaf32815c0e8d5dbba8dc57958a2"
+      "bytes": 18711,
+      "sha256": "a50ca72a5a4c526cb241bda0cc68d12710a49a3f56cb08e002d85a0f5d467141"
     },
     {
       "path": "app/andressa_studio/andressa_studio/public/js/proposta_andressa.js",
@@ -606,8 +606,8 @@
     },
     {
       "path": "tests/test_proposal_flow.py",
-      "bytes": 3987,
-      "sha256": "7612c1444e1dbc6dd7f82aeeb61fab1a30cc0c43b9e0d49e398d5ce0aa4e2668"
+      "bytes": 4784,
+      "sha256": "379a7b217856a7bee04b6c1ad28bc5c7cd80bedac3cd0c54081838a3b1666c97"
     },
     {
       "path": "tests/test_static.py",

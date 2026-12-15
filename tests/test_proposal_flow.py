@@ -104,3 +104,20 @@ def test_prepare_contract_never_breaks_on_missing_personal_data():
     commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
     assert 'contact.get("cpf")' in commercial
     assert '"missing_fields": missing_contract_data(doc)' in commercial
+
+
+def test_sent_pdf_is_attached_to_the_proposal():
+    commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
+    assert "def _attach_sent_pdf(doc):" in commercial
+    assert "def ensure_sent_pdf(proposal):" in commercial
+    assert '"sent_pdf_url"' in commercial
+    # Anexa ao enviar e garante o anexo do PDF aprovado ao registrar aceite.
+    assert commercial.count("_attach_sent_pdf(doc)") >= 3
+    source = (APP / "public/js/andressa_app.js").read_text(encoding="utf-8")
+    assert "ensure_sent_pdf" in source
+    assert "sent_pdf_url" in source
+
+
+def test_contract_context_compares_dates_with_dates():
+    commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
+    assert "getdate(today()) <= getdate(row.due_date) <= getdate(add_days(today(), 3))" in commercial
