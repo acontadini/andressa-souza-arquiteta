@@ -73,9 +73,15 @@ houver URL pública.
   comparava data com texto e quebrava com `TypeError` quando o contrato
   tinha parcelas; corrigido e auditado como caso único.
 
+- Contrato completo a partir do modelo da Andressa: template próprio com as
+  oito cláusulas, dados da proposta aprovada e padrões editáveis em
+  Integrações Andressa (multa, revisões, visitas, rescisão, vigência, foro e
+  identificação da contratada). O texto final deve ser revisado pela Andressa
+  antes de uso com cliente, principalmente multa e rescisão.
+
 ## Validação
 
-- Suíte local completa: 36/37. A única falha é a pré-existente de
+- Suíte local completa: 38/39. A única falha é a pré-existente de
   `tests/test_v111.py` (template de 9 páginas esperado, hoje 10), já presente
   na main e fora do escopo.
 - Template do PDF renderizado localmente nos cenários final (botão de
