@@ -27,6 +27,18 @@ test('Desk e Home carregam com menu estritamente operacional', async ({ page }) 
   expect(fatal).toEqual([]);
 });
 
+test('Painel do dia abre com as seções do dia', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto('/app/andressa-painel-dia', { waitUntil: 'networkidle' });
+  await expect(page.locator('.asa-shell')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Painel do dia', exact: true }).last()).toBeVisible();
+  for (const title of ['Hoje', 'Próximos 7 dias', 'Propostas aguardando aceite', 'Projetos ativos', 'Este mês', 'Contatos pendentes']) {
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Recebimentos abre e explica lembrete assistido', async ({ page }) => {
   await page.goto('/app/andressa-recebimentos', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: 'Recebimentos', exact: true }).last()).toBeVisible();
@@ -85,15 +97,37 @@ test('Navegação contextual pelas áreas operacionais', async ({ page }) => {
 test('Criar proposta salva rascunho vazio e reutiliza a proposta', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
-  await page.goto('/app/contato-andressa/ASA-CONT-2026-00001', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.cur_frm && cur_frm.doc && cur_frm.doc.name === 'ASA-CONT-2026-00001');
+  // O teste não usa o contato real ASA-CONT-2026-00001: a proposta dele já
+  // tem valor preenchido (R$ 60.000,00) e "Criar proposta" reutiliza o
+  // rascunho existente. Criamos um contato só para o teste, para que a
+  // proposta criada seja um rascunho novo e vazio.
+  // O contato é criado pela API (frappe.client.insert): o save pelo
+  // formulário travava sem resolver nem rejeitar (diagnóstico da 1.2.8:
+  // a promise de cur_frm.save() ficou 'pending' por 30s), e a criação
+  // do contato é só o preparo do teste — o que o teste verifica é o
+  // fluxo da proposta.
+  await page.goto('/app/andressa-inicio', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.frappe && window.frappe.call);
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+  const testContactName = await page.evaluate(async (contactName) => {
+    const response = await frappe.call({
+      method: 'frappe.client.insert',
+      args: { doc: { doctype: 'Contato Andressa', contact_name: contactName, whatsapp: '27999990000' } },
+    });
+    return response.message.name;
+  }, `Teste Automatizado ${stamp}`);
+  console.log('ASA-DIAGNOSTICO contato teste criado:', testContactName);
+  await page.goto(`/app/contato-andressa/${testContactName}`, { waitUntil: 'networkidle' });
+  await expect(page.locator('[data-fieldname="contact_name"] input')).toHaveValue(`Teste Automatizado ${stamp}`);
   const originalContactStatus = await page.evaluate(() => cur_frm.doc.status);
   await page.getByRole('button', { name: 'Criar proposta' }).click({ timeout: 15000 });
   await expect(page).toHaveURL(/proposta-andressa/);
-  await expect(page.locator('[data-fieldname="contact"] input')).toHaveValue('ASA-CONT-2026-00001');
+  await expect(page.locator('[data-fieldname="contact"] input')).toHaveValue(testContactName);
   await expect.poll(() => page.evaluate(() => cur_frm.doc.status)).toBe('Rascunho');
   await expect(page.locator('.asa-contact-summary')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Salvar' })).toBeVisible();
+  // Seletor independente de idioma: o rótulo pode estar "Save" ou "Salvar"
+  // conforme a tradução client-side já tenha rodado ou não.
+  await expect(page.getByRole('button', { name: /Salvar|Save/ })).toBeVisible();
   const proposalName = await page.evaluate(() => cur_frm.doc.name);
   await expect(page.locator('[data-fieldname="total_amount"] input')).toHaveValue(/^(|0(\.00)?)$/);
   await expect(page.locator('[data-fieldname="total_amount"] input')).toBeEnabled();
@@ -124,11 +158,25 @@ test('Criar proposta salva rascunho vazio e reutiliza a proposta', async ({ page
   await expect.poll(() => page.evaluate(() => Number(cur_frm.doc.installments))).toBe(3);
   await totalInput.fill('0');
   await installmentsInput.fill('1');
-  const overlaps = await page.evaluate(() => {
-    const boxes = [...document.querySelectorAll('.form-layout .frappe-control')].filter(el => el.offsetWidth && el.offsetHeight).map(el => el.getBoundingClientRect());
-    return boxes.some((a, i) => boxes.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4));
+  const overlappingPairs = await page.evaluate(() => {
+    const label = el => {
+      const named = el.closest('[data-fieldname]');
+      if (named) return named.dataset.fieldname;
+      return (el.className && String(el.className).split(' ').find(c => c && c !== 'frappe-control')) || 'sem-nome';
+    };
+    const boxes = [...document.querySelectorAll('.form-layout .frappe-control')].filter(el => el.offsetWidth && el.offsetHeight && !el.parentElement.closest('.frappe-control')).map(el => ({ name: label(el), rect: el.getBoundingClientRect() }));
+    const pairs = [];
+    boxes.forEach((a, i) => {
+      boxes.slice(i + 1).forEach(b => {
+        const overlapX = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+        const overlapY = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+        if (overlapX > 4 && overlapY > 4) pairs.push(`${a.name} x ${b.name} (sobreposicao ${Math.round(overlapX)}x${Math.round(overlapY)}px)`);
+      });
+    });
+    return pairs;
   });
-  expect(overlaps).toBeFalsy();
+  console.log('ASA-DIAGNOSTICO sobreposicoes:', JSON.stringify(overlappingPairs));
+  expect(overlappingPairs).toEqual([]);
   const pdfResponsePromise = page.context().waitForEvent('response', response => response.url().includes('/api/method/frappe.utils.print_format.download_pdf'));
   await page.getByRole('button', { name: 'Gerar PDF' }).click();
   const pdfResponse = await pdfResponsePromise;
@@ -143,7 +191,7 @@ test('Criar proposta salva rascunho vazio e reutiliza a proposta', async ({ page
   expect(sendResult).not.toBe('sent');
   await expect.poll(() => page.evaluate(() => cur_frm.doc.status)).toBe('Rascunho');
 
-  await page.goto('/app/contato-andressa/ASA-CONT-2026-00001', { waitUntil: 'networkidle' });
+  await page.goto(`/app/contato-andressa/${testContactName}`, { waitUntil: 'networkidle' });
   await expect.poll(() => page.evaluate(() => cur_frm.doc.status)).toBe(originalContactStatus);
   await page.getByRole('button', { name: 'Criar proposta' }).click();
   await expect(page).toHaveURL(new RegExp(proposalName));

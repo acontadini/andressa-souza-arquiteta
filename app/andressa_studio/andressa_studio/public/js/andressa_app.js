@@ -28,7 +28,7 @@
   const go = (doctype, name) => frappe.set_route("Form", doctype, name);
 
   const navigation = [
-    ["COMERCIAL", [["Contatos", "/app/contato-andressa"], ["Propostas", "/app/proposta-andressa"], ["Contratos", "/app/contrato-andressa"], ["Clientes", "/app/andressa-clientes"]]],
+    ["COMERCIAL", [["Painel do dia", "/app/andressa-painel-dia"], ["Contatos", "/app/contato-andressa"], ["Propostas", "/app/proposta-andressa"], ["Contratos", "/app/contrato-andressa"], ["Clientes", "/app/andressa-clientes"]]],
     ["ESCRITÓRIO", [["Projetos", "/app/project"], ["Tarefas", "/app/task"], ["Agenda", "/app/calendar/Event"]]],
     ["FINANCEIRO", [["Recebimentos", "/app/andressa-recebimentos"], ["Contas a pagar", "/app/conta-a-pagar-andressa"]]],
     ["MARKETING", [["Banco de conteúdo", "/app/banco-de-conteudo"], ["Publicações", "/app/publicacao-andressa"]]],
@@ -67,7 +67,7 @@
 
   function renderOperationalNav(route) {
     if (!document.body) return;
-    const customPage = route[0] === "andressa-inicio" || route[0] === "andressa-clientes" || route[0] === "andressa-recebimentos";
+    const customPage = route[0] === "andressa-inicio" || route[0] === "andressa-clientes" || route[0] === "andressa-recebimentos" || route[0] === "andressa-painel-dia";
     let bar = document.querySelector(".asa-context-nav");
     if (customPage) { if (bar) bar.remove(); return; }
     if (!bar) {
@@ -78,7 +78,8 @@
     }
     const links = navigation.flatMap(([, items]) => items).filter(([, href]) => !["/app/project", "/app/task", "/app/calendar/Event", "/app/conta-a-pagar-andressa", "/app/banco-de-conteudo", "/app/publicacao-andressa"].includes(href));
     const routeText = route.join("/").toLowerCase().replaceAll(" ", "-");
-    const routeLabel = routeText.includes("contato-andressa") ? "Contatos"
+    const routeLabel = routeText.includes("andressa-painel-dia") ? "Painel do dia"
+      : routeText.includes("contato-andressa") ? "Contatos"
       : routeText.includes("proposta-andressa") ? "Propostas"
       : routeText.includes("contrato-andressa") ? "Contratos"
       : routeText.includes("andressa-clientes") ? "Clientes"
@@ -123,21 +124,33 @@
     refresh: async function (frm) {
       frm.page.wrapper.addClass("asa-proposal-form");
       if (frm.doc.contact) renderProposalContactSummary(frm);
+      if (frm.is_new() && frm.doc.contact) prefillProposalFromContact(frm);
       renderProposalScopePicker(frm);
       if (frm.is_new()) return;
       const context = await call(`${API.commercial}.proposal_context`, { proposal: frm.doc.name });
+      if (frm.doc.status === "Rascunho") {
+        if (context.is_complete) {
+          frm.set_intro("Proposta completa: pronta para visualizar, gerar PDF final e enviar pelo WhatsApp.", "blue");
+        } else {
+          frm.set_intro("Rascunho em elaboração: o PDF atual sairá identificado como prévia incompleta até preencher valor, parcelas, datas e ao menos um serviço.", "orange");
+        }
+      }
+      frm.add_custom_button("Visualizar proposta", () => window.open(context.print_url, "_blank", "noopener"));
       frm.add_custom_button("Gerar PDF", () => window.open(context.pdf_url, "_blank", "noopener"));
       if (frm.doc.status === "Rascunho") {
         frm.add_custom_button("Enviar pelo WhatsApp", async () => {
           const total = Number(frm.doc.total_amount || 0);
+          const installments = Number(frm.doc.installments || 0);
           const selected = (frm.doc.scope || []).some((row) => Number(row.included || 0) === 1);
-          if (total <= 0 || !selected) {
-            frappe.msgprint("Informe o valor total e selecione ao menos um serviço antes de enviar.");
+          if (!frm.doc.contact || total <= 0 || !selected || installments < 1 || !frm.doc.proposal_date || !frm.doc.valid_until) {
+            frappe.msgprint("Preencha cliente, datas, valor total positivo, parcelas e selecione ao menos um serviço antes de enviar.");
             return;
           }
           if (frm.is_dirty()) await frm.save();
-          await call(`${API.commercial}.mark_proposal_sent`, { proposal: frm.doc.name });
-          if (context.whatsapp_url) window.open(context.whatsapp_url, "_blank", "noopener");
+          const sentContext = await call(`${API.commercial}.mark_proposal_sent`, { proposal: frm.doc.name });
+          if (sentContext?.whatsapp_url || context.whatsapp_url) {
+            window.open(sentContext?.whatsapp_url || context.whatsapp_url, "_blank", "noopener");
+          }
           await frm.reload_doc();
         });
       }
@@ -155,9 +168,38 @@
       }
     },
     contact(frm) {
-      if (frm.doc.contact) renderProposalContactSummary(frm);
+      if (frm.doc.contact) {
+        renderProposalContactSummary(frm);
+        prefillProposalFromContact(frm);
+      }
     },
   });
+
+  async function prefillProposalFromContact(frm) {
+    // Preenche os campos da proposta a partir do contato escolhido, somente
+    // quando o campo está vazio: nunca sobrescreve texto já digitado. A
+    // Andressa pode alterar qualquer valor depois — o preenchimento só
+    // adianta o trabalho. Protege contra corrida: só aplica se o contato
+    // selecionado ainda for o mesmo após a leitura.
+    const selected = frm.doc.contact;
+    if (!selected) return;
+    try {
+      const contact = await frappe.db.get_doc("Contato Andressa", selected);
+      if (frm.doc.contact !== selected) return;
+      const prefill = [
+        ["project_type", contact.desired_service],
+        ["project_location", contact.city],
+        ["project_summary", contact.notes],
+        ["briefing", contact.notes],
+        ["client_needs", contact.notes],
+      ];
+      for (const [fieldname, value] of prefill) {
+        if (value && !frm.doc[fieldname]) await frm.set_value(fieldname, value);
+      }
+    } catch (error) {
+      // Sem contato ou sem acesso: deixa os campos para preenchimento manual.
+    }
+  }
 
   async function renderProposalContactSummary(frm) {
     const wrapper = frm.fields_dict.contact_summary?.$wrapper;
@@ -211,7 +253,7 @@
       if (context.reminder_due) {
         frm.add_custom_button("Lembrar pelo WhatsApp", () => window.open(context.whatsapp_url, "_blank", "noopener"));
         frm.add_custom_button("Marcar lembrete concluído", async () => {
-          await call(`${API.commercial}.complete_reminder`, { contract: frm.doc.name });
+          await call(`${API.commercial}.complete_reminder`, { contract: frm.doc.name, installment: context.reminder_installment });
           await frm.reload_doc();
         });
       }

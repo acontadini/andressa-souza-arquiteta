@@ -103,13 +103,13 @@ def _ensure_payment_modes():
 
 
 def _print_template(kind):
+    if kind == "proposal":
+        template_path = Path(frappe.get_app_path("andressa_studio", "templates", "print_formats", "proposta_andressa.html"))
+        return template_path.read_text(encoding="utf-8")
     logo = """<div class='asa-print-brand'><img src='{{ frappe.utils.get_url("/assets/andressa_studio/images/andressa-logo.svg") }}' alt='Andressa Souza Arquiteta'></div>"""
     style = """<style>
     .print-format{font-family:Arial,sans-serif;color:#171717;line-height:1.5}.asa-print-brand{border-bottom:2px solid #111;padding-bottom:16px;margin-bottom:24px}.asa-print-brand img{display:block;width:280px;height:auto}.asa-title{font-family:Georgia,serif;font-size:28px;margin:4px 0 10px}.asa-kicker{font-size:10px;letter-spacing:.16em;color:#666}.asa-meta{color:#555;margin:4px 0}.asa-section{margin:22px 0}.asa-section h2{font:18px Georgia,serif;margin:0 0 8px;border-bottom:1px solid #bbb;padding-bottom:6px}.asa-table{width:100%;border-collapse:collapse}.asa-table th,.asa-table td{padding:8px;border-bottom:1px solid #ddd;text-align:left}.asa-value{background:#f2f2f2;padding:14px;margin:16px 0}.asa-value strong{font-size:18px}@media print{.print-format{padding:0}.asa-section,.asa-value{break-inside:avoid}}</style>"""
-    if kind == "proposal":
-        body = """<div class='asa-kicker'>PROPOSTA COMERCIAL</div><h1 class='asa-title'>{{ doc.name }}</h1><p class='asa-meta'>Cliente: <b>{{ frappe.db.get_value('Contato Andressa', doc.contact, 'contact_name') }}</b></p><p class='asa-meta'>Data: {{ frappe.utils.formatdate(doc.proposal_date) }} · Validade: {{ frappe.utils.formatdate(doc.valid_until) }}</p><section class='asa-section'><h2>Serviços selecionados</h2><table class='asa-table'><tbody>{% for row in doc.scope if row.included %}<tr><td><b>{{ row.item_name }}</b>{% if row.description %}<br><small>{{ row.description }}</small>{% endif %}</td></tr>{% endfor %}</tbody></table></section><div class='asa-value'>Valor total<br><strong>{{ frappe.utils.fmt_money(doc.total_amount) }}</strong><br>Condição de pagamento: {{ doc.installments }} parcela(s){% if doc.estimated_days %}<br>Prazo estimado: {{ doc.estimated_days }} dias{% endif %}</div>"""
-    else:
-        body = """<h1 class='asa-title'>Contrato {{ doc.name }}</h1><p>Contratante: <b>{{ doc.client_name }}</b> · CPF {{ doc.cpf }}</p><p>Endereço: {{ doc.address_line }}, {{ doc.address_number }}{% if doc.address_complement %}, {{ doc.address_complement }}{% endif %} · {{ doc.city }}/{{ doc.state }}</p><div class='asa-box'><b>Objeto</b><br>Prestação de serviços de arquitetura conforme escopo da proposta {{ doc.proposal }}.</div><h3>Valores e vencimentos</h3><table class='asa-table'><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>{% for row in doc.installments %}<tr><td>{{ row.description }}</td><td>{{ frappe.utils.formatdate(row.due_date) }}</td><td>{{ frappe.utils.fmt_money(row.amount) }}</td></tr>{% endfor %}</table><p>Valor total: <b>{{ frappe.utils.fmt_money(doc.total_amount) }}</b>.</p><p>O projeto será liberado após a quitação integral da entrada.</p><div class='asa-sign'>{{ doc.client_name }}<br>Contratante</div>"""
+    body = """<h1 class='asa-title'>Contrato {{ doc.name }}</h1><p>Contratante: <b>{{ doc.client_name }}</b> · CPF {{ doc.cpf }}</p><p>Endereço: {{ doc.address_line }}, {{ doc.address_number }}{% if doc.address_complement %}, {{ doc.address_complement }}{% endif %} · {{ doc.city }}/{{ doc.state }}</p><div class='asa-box'><b>Objeto</b><br>Prestação de serviços de arquitetura conforme escopo da proposta {{ doc.proposal }}.</div><h3>Valores e vencimentos</h3><table class='asa-table'><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>{% for row in doc.installments %}<tr><td>{{ row.description }}</td><td>{{ frappe.utils.formatdate(row.due_date) }}</td><td>{{ frappe.utils.fmt_money(row.amount) }}</td></tr>{% endfor %}</table><p>Valor total: <b>{{ frappe.utils.fmt_money(doc.total_amount) }}</b>.</p><p>O projeto será liberado após a quitação integral da entrada.</p><div class='asa-sign'>{{ doc.client_name }}<br>Contratante</div>"""
     return style + logo + body
 
 
@@ -164,6 +164,42 @@ def _migrate_unselected_draft_scopes():
         proposal.save(ignore_permissions=True)
 
 
+def _migrate_draft_payment_schedules():
+    """Populate only empty draft schedules; never overwrite negotiated or accepted terms."""
+    from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
+        DEFAULT_PAYMENT_MODE,
+    )
+    from andressa_studio.domain import DEFAULT_REMINDER_DAYS, default_payment_schedule
+
+    drafts = frappe.get_all(
+        "Proposta Andressa",
+        filters={"status": "Rascunho"},
+        pluck="name",
+    )
+    for name in drafts:
+        proposal = frappe.get_doc("Proposta Andressa", name)
+        if proposal.contract or proposal.payment_schedule or not proposal.total_amount:
+            continue
+        proposal.payment_mode = proposal.payment_mode or DEFAULT_PAYMENT_MODE
+        proposal.entry_due_date = proposal.entry_due_date or proposal.proposal_date or frappe.utils.today()
+        proposal.reminder_days_before = DEFAULT_REMINDER_DAYS
+        try:
+            rows = default_payment_schedule(
+                proposal.total_amount,
+                proposal.entry_amount,
+                proposal.entry_due_date,
+                DEFAULT_REMINDER_DAYS,
+            )
+        except ValueError:
+            continue
+        proposal.set("payment_schedule", [])
+        for row in rows:
+            proposal.append("payment_schedule", {**row, "amount": float(row["amount"])})
+        proposal.entry_amount = float(rows[0]["amount"])
+        proposal.installments = len(rows)
+        proposal.save(ignore_permissions=True)
+
+
 def after_install():
     _ensure_role()
     _ensure_system_settings()
@@ -180,6 +216,7 @@ def after_migrate():
     _ensure_role()
     _ensure_item()
     _migrate_unselected_draft_scopes()
+    _migrate_draft_payment_schedules()
     _ensure_print_formats()
     _grant_standard_permissions()
     _mark_setup_complete()
