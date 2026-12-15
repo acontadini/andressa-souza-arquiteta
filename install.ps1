@@ -36,7 +36,7 @@ $installResolved = if (Test-Path $InstallRoot) { (Resolve-Path $InstallRoot).Pat
 if ($sourceResolved -ne $installResolved) {
   Step "Copiando baseline unica para $InstallRoot"
   New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
-  Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin @('.env','backups','artifacts','.install-state.json') } | ForEach-Object {
+  Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin @('.env','backups','artifacts','.install-state.json','.git','.github') } | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $InstallRoot -Recurse -Force
   }
 }
