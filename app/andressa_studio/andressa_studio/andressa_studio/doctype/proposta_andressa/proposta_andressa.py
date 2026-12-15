@@ -62,6 +62,53 @@ DEFAULT_DEADLINES = {
 }
 
 
+# Depois de enviada, a proposta congela: o PDF que o cliente recebeu precisa
+# continuar sendo exatamente o que está no sistema. Mudança vira revisão nova
+# (api.commercial.create_revision). Status, aceite e contrato seguem livres.
+PROTECTED_AFTER_SENT = (
+    "contact", "project_title", "project_type", "project_location",
+    "project_area", "project_summary", "briefing", "client_needs",
+    "project_priorities", "proposal_date", "valid_until", "estimated_days",
+    "total_amount", "payment_mode", "entry_amount", "entry_due_date",
+    "reminder_days_before", "installments", "payment_notes",
+    "preliminary_deadline", "execution_deadline", "revision_terms",
+    "approval_terms", "not_included", "delivery_terms",
+)
+
+PROTECTED_CHILD_FIELDS = {
+    "scope": ("included", "item_name", "description"),
+    "payment_schedule": (
+        "installment_number", "description", "due_date", "amount",
+        "is_entry", "reminder_date",
+    ),
+}
+
+
+def _normalized(value):
+    if value in (None, ""):
+        return ""
+    if isinstance(value, float):
+        return round(value, 2)
+    return str(value)
+
+
+def frozen_changes(old, new):
+    """Campos comerciais alterados em relação à proposta já enviada."""
+    changed = [
+        field for field in PROTECTED_AFTER_SENT
+        if _normalized(old.get(field)) != _normalized(new.get(field))
+    ]
+    for table, fields in PROTECTED_CHILD_FIELDS.items():
+        def rows(doc):
+            return [
+                tuple(_normalized(row.get(field)) for field in fields)
+                for row in (doc.get(table) or [])
+            ]
+        if rows(old) != rows(new):
+            changed.append(table)
+    return changed
+
+
 def _row_dict(row):
     return {
         "amount": row.get("amount"),
@@ -147,6 +194,8 @@ class PropostaAndressa(Document):
         # em qualquer status e somente quando o campo está vazio: nunca
         # sobrescreve texto já digitado. Corrige também propostas já criadas
         # (ex.: ASA-PROP-2026-00001) no próximo Salvar.
+        if self.status != "Rascunho":
+            return
         if (self.briefing and self.client_needs) or not self.contact:
             return
         if not frappe.db.exists("Contato Andressa", self.contact):
@@ -157,6 +206,10 @@ class PropostaAndressa(Document):
             self.client_needs = self.client_needs or notes
 
     def _sync_payment_schedule(self):
+        # Proposta enviada está congelada: nem a sincronização de parcelas
+        # pode mexer nela ao registrar aceite ou preparar contrato.
+        if self.status != "Rascunho" and not self.is_new():
+            return
         self.reminder_days_before = DEFAULT_REMINDER_DAYS
         if flt(self.total_amount) <= 0:
             self.installments = len(self.payment_schedule or []) or 2
@@ -195,6 +248,14 @@ class PropostaAndressa(Document):
 
     def validate(self):
         self._sync_payment_schedule()
+        if not self.is_new():
+            before = self.get_doc_before_save()
+            if before and before.status != "Rascunho" and frozen_changes(before, self):
+                frappe.throw(
+                    "Proposta enviada está congelada para o PDF do cliente "
+                    "continuar válido. Use \u201cCriar revisão\u201d para gerar "
+                    "uma proposta nova editável."
+                )
         amount = flt(self.total_amount)
         if amount < 0:
             frappe.throw("O valor da proposta não pode ser negativo.")
