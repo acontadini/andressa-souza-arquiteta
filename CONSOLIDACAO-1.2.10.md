@@ -57,10 +57,17 @@ houver URL pública.
 - Teste de tela: clique em "Gerar prévia do PDF" no lugar de "Gerar PDF",
   mesma verificação.
 - Novos testes locais em `tests/test_proposal_flow.py`.
+- Correção do "Preparar contrato" (furo pré-existente revelado no teste
+  manual): contato ganha dados de contrato opcionais (CPF, endereço, número,
+  complemento, bairro, UF, CEP) e o contrato nasce com eles; rascunho de
+  contrato pode ficar incompleto, a exigência de CPF/endereço/número/cidade
+  passa para a geração do PDF com mensagem em português, e a tela do
+  contrato avisa o que falta. Antes, o botão quebrava sempre: o contrato
+  exigia dados que o contato nem tinha como guardar.
 
 ## Validação
 
-- Suíte local completa: 33/34. A única falha é a pré-existente de
+- Suíte local completa: 34/35. A única falha é a pré-existente de
   `tests/test_v111.py` (template de 9 páginas esperado, hoje 10), já presente
   na main e fora do escopo.
 - Template do PDF renderizado localmente nos cenários final (botão de
