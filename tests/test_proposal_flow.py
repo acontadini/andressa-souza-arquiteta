@@ -71,3 +71,36 @@ def test_proposal_buttons_follow_the_flow():
     assert "Baixar PDF e marcar como enviada" in source
     assert "Baixar PDF enviado" in source
     assert "Criar revisão" in source
+
+
+def test_prepare_contract_never_breaks_on_missing_personal_data():
+    import json
+
+    contato = json.loads(
+        (APP / "andressa_studio/doctype/contato_andressa/contato_andressa.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    contact_fields = {f["fieldname"] for f in contato["fields"]}
+    for field in ("cpf", "address_line", "address_number", "district", "state", "postal_code"):
+        assert field in contact_fields, field
+
+    contrato = json.loads(
+        (APP / "andressa_studio/doctype/contrato_andressa/contrato_andressa.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    # No rascunho os dados pessoais podem faltar; a exigência é ao gerar.
+    for field in contrato["fields"]:
+        if field["fieldname"] in ("cpf", "address_line", "address_number", "city"):
+            assert not field.get("reqd"), field["fieldname"]
+
+    controller = (
+        APP / "andressa_studio/doctype/contrato_andressa/contrato_andressa.py"
+    ).read_text(encoding="utf-8")
+    assert "missing_contract_data" in controller
+    assert "Complete os dados do cliente antes de gerar o contrato" in controller
+
+    commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
+    assert 'contact.get("cpf")' in commercial
+    assert '"missing_fields": missing_contract_data(doc)' in commercial
