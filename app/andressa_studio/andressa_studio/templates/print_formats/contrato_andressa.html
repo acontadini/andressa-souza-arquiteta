@@ -35,11 +35,16 @@
   .asa-contract table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.10); }
   .asa-contract th { background: #111111; color: #ffffff; font-size: 8pt; text-transform: uppercase; letter-spacing: .8pt; padding: 2.5mm 3mm; text-align: left; }
   .asa-contract td { border-bottom: 1px solid #dddddd; padding: 2.5mm 3mm; text-align: left; background: #ffffff; }
-  .asa-signatures { margin-top: 12mm; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 8mm 8mm 2mm; page-break-inside: avoid; }
-  .asa-sign { margin-bottom: 11mm; }
-  .asa-sign .line { border-top: 1px solid #111111; width: 78%; padding-top: 2mm; }
-  .asa-sign .who { font-weight: 700; text-transform: uppercase; }
-  .asa-sign .detail { color: #555555; font-size: 9.5pt; }
+  .asa-signatures { margin-top: 10mm; page-break-inside: avoid; }
+  .asa-signatures .title { font-size: 8pt; font-weight: 700; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; margin-bottom: 4mm; }
+  .asa-sign-grid { display: table; width: 100%; border-spacing: 4mm 0; margin: 0 -4mm; }
+  .asa-esign { display: table-cell; width: 50%; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 6mm; vertical-align: top; }
+  .asa-esign .stamp { border: 1.5px dashed #111111; background: #ffffff; min-height: 26mm; padding: 4mm; margin-bottom: 4mm; }
+  .asa-esign .stamp .signed { font-size: 7.5pt; font-weight: 700; letter-spacing: 1pt; text-transform: uppercase; color: #666666; }
+  .asa-esign .stamp .who { font-family: Georgia, "Times New Roman", serif; font-size: 12pt; margin: 2mm 0 1mm; }
+  .asa-esign .stamp .detail { color: #555555; font-size: 8.5pt; line-height: 1.6; }
+  .asa-esign .fields { font-size: 8.5pt; color: #555555; line-height: 2; }
+  .asa-esign .fields .blank { border-bottom: 1px solid #bbbbbb; display: inline-block; width: 58%; }
   .asa-footer { margin-top: 10mm; border-top: 1px solid #dcdcdc; padding-top: 3mm; font-size: 7.5pt; letter-spacing: .5pt; color: #6e6e6e; display: table; width: 100%; }
   .asa-footer span { display: table-cell; }
   .asa-footer span:last-child { text-align: right; }
@@ -150,17 +155,32 @@
   <p style="margin-top: 28px;">{{ ctx.signature_place_date | e }}</p>
 
   <div class="asa-signatures">
-    <div class="asa-sign">
-      <div class="line"><span class="who">{{ ctx.office_legal_name | e }}</span><br><span class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} – CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</span></div>
-    </div>
-    <div class="asa-sign">
-      <div class="line"><span class="who">{{ ctx.client_name | e }}</span><br><span class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</span></div>
-    </div>
-    <div class="asa-sign">
-      <div class="line"><span class="detail">Testemunha 1 – nome e CPF</span></div>
-    </div>
-    <div class="asa-sign">
-      <div class="line"><span class="detail">Testemunha 2 – nome e CPF</span></div>
+    <div class="title">Assinatura eletrônica das partes</div>
+    <div class="asa-sign-grid">
+      <div class="asa-esign">
+        <div class="stamp">
+          <div class="signed">Assinado eletronicamente por</div>
+          <div class="who">{{ ctx.office_legal_name | e }}</div>
+          <div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</div>
+        </div>
+        <div class="fields">
+          Data e hora: <span class="blank">&nbsp;</span><br>
+          Certificado / plataforma: <span class="blank">&nbsp;</span><br>
+          Código de verificação: <span class="blank">&nbsp;</span>
+        </div>
+      </div>
+      <div class="asa-esign">
+        <div class="stamp">
+          <div class="signed">Assinado eletronicamente por</div>
+          <div class="who">{{ ctx.client_name | e }}</div>
+          <div class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</div>
+        </div>
+        <div class="fields">
+          Data e hora: <span class="blank">&nbsp;</span><br>
+          Certificado / plataforma: <span class="blank">&nbsp;</span><br>
+          Código de verificação: <span class="blank">&nbsp;</span>
+        </div>
+      </div>
     </div>
   </div>
   <div class="asa-footer"><span>Andressa Souza · Arquiteta e Urbanista</span><span>Contrato {{ ctx.contract_number | e }}</span></div>
