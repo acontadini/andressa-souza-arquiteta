@@ -155,30 +155,28 @@
   <p style="margin-top: 28px;">{{ ctx.signature_place_date | e }}</p>
 
   <div class="asa-signatures">
-    <div class="title">Assinatura eletrônica das partes</div>
+    <div class="title">Assinatura das partes</div>
     <div class="asa-sign-grid">
       <div class="asa-esign">
         <div class="stamp">
-          <div class="signed">Assinado eletronicamente por</div>
+          <div class="signed">Assinatura</div>
           <div class="who">{{ ctx.office_legal_name | e }}</div>
           <div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</div>
         </div>
         <div class="fields">
-          Data e hora: <span class="blank">&nbsp;</span><br>
-          Certificado / plataforma: <span class="blank">&nbsp;</span><br>
-          Código de verificação: <span class="blank">&nbsp;</span>
+          Data: <span class="blank">&nbsp;</span><br>
+          Se assinado digitalmente, plataforma / código de verificação: <span class="blank">&nbsp;</span>
         </div>
       </div>
       <div class="asa-esign">
         <div class="stamp">
-          <div class="signed">Assinado eletronicamente por</div>
+          <div class="signed">Assinatura</div>
           <div class="who">{{ ctx.client_name | e }}</div>
           <div class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</div>
         </div>
         <div class="fields">
-          Data e hora: <span class="blank">&nbsp;</span><br>
-          Certificado / plataforma: <span class="blank">&nbsp;</span><br>
-          Código de verificação: <span class="blank">&nbsp;</span>
+          Data: <span class="blank">&nbsp;</span><br>
+          Se assinado digitalmente, plataforma / código de verificação: <span class="blank">&nbsp;</span>
         </div>
       </div>
     </div>

@@ -56,8 +56,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 35985,
-      "sha256": "1c8d8cfb75483a5f213b89b900f4b1a7dba4ff2a7d6beb79f1f8b31ea3547b5b"
+      "bytes": 35992,
+      "sha256": "72c9734819583972cd843e1002440416957425425760efa5950ba656a009206d"
     },
     {
       "path": "CONSOLIDACAO-1.1.1.md",
@@ -511,8 +511,8 @@
     },
     {
       "path": "app/andressa_studio/andressa_studio/templates/print_formats/contrato_andressa.html",
-      "bytes": 17900,
-      "sha256": "616c07e396c6eb73f200645824f0cd242d2a9a67b1478f9475495f281f6c9306"
+      "bytes": 17768,
+      "sha256": "5bae0c1936e493c58e309b56998897b884b967cae3db4a21ee038a956db7f536"
     },
     {
       "path": "app/andressa_studio/andressa_studio/templates/print_formats/proposta_andressa.html",
@@ -616,8 +616,8 @@
     },
     {
       "path": "tests/test_proposal_flow.py",
-      "bytes": 7704,
-      "sha256": "a9e3fd678001c473181881f6a64626a00a47c21ec389f50d7a39a4a1f922076a"
+      "bytes": 7703,
+      "sha256": "2bb88f604fcaeb093a38fe921a4829cf732558626ce3374d86c9a0747cad740e"
     },
     {
       "path": "tests/test_static.py",

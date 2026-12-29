@@ -128,7 +128,7 @@ def test_contract_template_has_full_clauses_from_the_model():
     for clause in ("Cláusula Primeira", "Cláusula Quarta", "Cláusula Oitava"):
         assert clause in template
     assert "build_contract_context" in template
-    assert "Assinatura eletrônica" in template and "Testemunha" not in template
+    assert "Assinatura das partes" in template and "Testemunha" not in template
     assert "CD" not in template
     provision = (APP / "setup/provision.py").read_text(encoding="utf-8")
     assert "contrato_andressa.html" in provision
