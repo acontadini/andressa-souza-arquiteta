@@ -79,9 +79,14 @@ houver URL pública.
   identificação da contratada). O texto final deve ser revisado pela Andressa
   antes de uso com cliente, principalmente multa e rescisão.
 
+- Revisão de código com as skills de Frappe: APIs com methods, type hints e
+  permissão explícita; token do aceite público validado como texto; sem
+  commit no meio do recebimento; leitura de recebíveis sem escrita; templates
+  escapando texto; lembretes em R$ brasileiro.
+
 ## Validação
 
-- Suíte local completa: 38/39. A única falha é a pré-existente de
+- Suíte local completa: 41/42. A única falha é a pré-existente de
   `tests/test_v111.py` (template de 9 páginas esperado, hoje 10), já presente
   na main e fora do escopo.
 - Template do PDF renderizado localmente nos cenários final (botão de
