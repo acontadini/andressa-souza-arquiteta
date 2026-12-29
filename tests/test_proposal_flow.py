@@ -175,3 +175,12 @@ def test_print_templates_escape_user_text():
         template = (APP / "templates/print_formats" / name).read_text(encoding="utf-8")
         assert template.count("| e }}") >= 30, name
         assert "| safe" not in template
+
+
+def test_contract_uses_office_identity_like_the_proposal():
+    template = (APP / "templates/print_formats/contrato_andressa.html").read_text(encoding="utf-8")
+    for marker in ("asa-cover", "asa-parties", "asa-value-card", "ctx.logo"):
+        assert marker in template, marker
+    context = (APP / "contract_print.py").read_text(encoding="utf-8")
+    assert "_format_cpf" in context
+    assert "_format_cep" in context

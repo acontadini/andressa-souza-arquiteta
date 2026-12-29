@@ -27,7 +27,7 @@
     "n8n"
   ],
   "tests": {
-    "static_and_unit": 42,
+    "static_and_unit": 43,
     "browser_suite": "6/6 in 1.1.4 (install completed 2026-12-09); 1.2.0 ran 6/7 (Painel do dia page JS not loaded, fixed in 1.2.1); 1.2.1 ran 7/7 (install completed 2026-12-09); 1.2.2 not yet run; 1.2.3 not yet run; 1.2.4 not yet run; 1.2.5 not yet run; 1.2.6 not yet run; 1.2.7 not yet run; 1.2.8 not yet run; 1.2.9 ran 7/7 (install validated 2026-12-15); 1.2.10 not yet run",
     "install_gate": true,
     "powershell_5_1_compatibility": "PowerShell 5.1 parser passed: install.ps1, verify.ps1, backup.ps1, rollback.ps1",
@@ -56,8 +56,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 35462,
-      "sha256": "e6adc5ab8a0fb3b9368925bfd8b6c3bf9eb5adbb4bf9c7acd904bd2e0a3f8e94"
+      "bytes": 35772,
+      "sha256": "8db5de28f0874ed4ed16a7cd6915f260d37d5bfdb4a0a07fefa83ad2b24eaf70"
     },
     {
       "path": "CONSOLIDACAO-1.1.1.md",
@@ -91,8 +91,8 @@
     },
     {
       "path": "CONSOLIDACAO-1.2.10.md",
-      "bytes": 6029,
-      "sha256": "ffa52898cc4784d2fa55a2187ae891e2c1c88fc515f765a4a43a9fc839e814df"
+      "bytes": 6181,
+      "sha256": "72e28268a195b13c4be95ddf6fc45166fd700fbb6376e96277d14f8d7bb2651f"
     },
     {
       "path": "CONSOLIDACAO-1.2.2.md",
@@ -411,8 +411,8 @@
     },
     {
       "path": "app/andressa_studio/andressa_studio/contract_print.py",
-      "bytes": 5444,
-      "sha256": "a482387bc1f210a709bf6610326aa01cd52584b91f84be538150a2a077fe14f9"
+      "bytes": 6031,
+      "sha256": "7e6e13bf36a4b8a4051e2e179df1d30e73d7d0586b38332df075c0ce9db94430"
     },
     {
       "path": "app/andressa_studio/andressa_studio/domain.py",
@@ -511,8 +511,8 @@
     },
     {
       "path": "app/andressa_studio/andressa_studio/templates/print_formats/contrato_andressa.html",
-      "bytes": 11897,
-      "sha256": "330b037ef4072b1b14ee1b502ae13bdc4b13e743ed9e1fb45cc3485a9c2a82fc"
+      "bytes": 16668,
+      "sha256": "cf3ff324e2001e601d3f1d9b590db51ef4ada4aeeeefb6738487009ecc5baa9a"
     },
     {
       "path": "app/andressa_studio/andressa_studio/templates/print_formats/proposta_andressa.html",
@@ -616,8 +616,8 @@
     },
     {
       "path": "tests/test_proposal_flow.py",
-      "bytes": 7237,
-      "sha256": "2d55c07bafc39c82a7cf1dafb29bbf4378adda5756aa6c30efcd20ab39c15d2a"
+      "bytes": 7661,
+      "sha256": "c747af664a283afcb00d0fc5d63bf3e0339bf66056f8f4925499a6458c6b7df5"
     },
     {
       "path": "tests/test_static.py",
