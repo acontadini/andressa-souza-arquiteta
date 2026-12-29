@@ -59,7 +59,7 @@ def test_sent_proposal_is_frozen_and_revision_exists():
     assert "PROTECTED_AFTER_SENT" in controller
     assert "Proposta enviada está congelada" in controller
     commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
-    assert "def create_revision(proposal):" in commercial
+    assert "def create_revision(proposal: str):" in commercial
     assert "is_public_site_url(public_site_url)" in commercial
     # Link público só abre proposta enviada/aceita.
     assert 'doc.status not in ("Enviada", "Aceita", "Contrato preparado")' in commercial
@@ -109,7 +109,7 @@ def test_prepare_contract_never_breaks_on_missing_personal_data():
 def test_sent_pdf_is_attached_to_the_proposal():
     commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
     assert "def _attach_sent_pdf(doc):" in commercial
-    assert "def ensure_sent_pdf(proposal):" in commercial
+    assert "def ensure_sent_pdf(proposal: str):" in commercial
     assert '"sent_pdf_url"' in commercial
     # Anexa ao enviar e garante o anexo do PDF aprovado ao registrar aceite.
     assert commercial.count("_attach_sent_pdf(doc)") >= 3
@@ -148,3 +148,30 @@ def test_contract_defaults_are_editable_settings():
         assert name in fields, name
     assert fields["contract_late_fee_percent"]["default"] == "20"
     assert fields["termination_percent"]["default"] == "75"
+
+
+def test_whitelisted_apis_declare_methods_and_types():
+    import re
+
+    for filename in ("commercial.py", "financial.py", "dashboard.py"):
+        source = (APP / "api" / filename).read_text(encoding="utf-8")
+        for decorator in re.findall(r"@frappe\.whitelist\(([^)]*)\)", source):
+            assert "methods=" in decorator, (filename, decorator)
+    commercial = (APP / "api/commercial.py").read_text(encoding="utf-8")
+    assert "def public_proposal(token: str)" in commercial
+    assert "isinstance(token, str)" in commercial
+    assert "has_permission" in commercial
+
+
+def test_receivables_read_does_not_write_and_no_mid_flow_commit():
+    financial = (APP / "api/financial.py").read_text(encoding="utf-8")
+    assert "frappe.db.commit()" not in financial
+    assert "_sync_contract(contract.name, persist=False)" in financial
+    assert "fmt_money" not in financial
+
+
+def test_print_templates_escape_user_text():
+    for name in ("proposta_andressa.html", "contrato_andressa.html"):
+        template = (APP / "templates/print_formats" / name).read_text(encoding="utf-8")
+        assert template.count("| e }}") >= 30, name
+        assert "| safe" not in template
