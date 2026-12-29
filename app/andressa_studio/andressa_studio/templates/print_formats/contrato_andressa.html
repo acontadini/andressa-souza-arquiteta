@@ -39,10 +39,10 @@
   .asa-signatures .title { font-size: 8pt; font-weight: 700; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; margin-bottom: 4mm; }
   .asa-sign-grid { display: table; width: 100%; border-spacing: 4mm 0; margin: 0 -4mm; }
   .asa-esign { display: table-cell; width: 50%; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 6mm; vertical-align: top; }
-  .asa-esign .stamp { border: 1.5px dashed #111111; background: #ffffff; min-height: 26mm; padding: 4mm; margin-bottom: 4mm; }
-  .asa-esign .stamp .signed { font-size: 7.5pt; font-weight: 700; letter-spacing: 1pt; text-transform: uppercase; color: #666666; }
-  .asa-esign .stamp .who { font-family: Georgia, "Times New Roman", serif; font-size: 12pt; margin: 2mm 0 1mm; }
-  .asa-esign .stamp .detail { color: #555555; font-size: 8.5pt; line-height: 1.6; }
+  .asa-esign .space { min-height: 22mm; }
+  .asa-esign .line { border-top: 1px solid #111111; padding-top: 2.5mm; margin-bottom: 4mm; }
+  .asa-esign .who { font-family: Georgia, "Times New Roman", serif; font-size: 12pt; margin-bottom: 1mm; }
+  .asa-esign .detail { color: #555555; font-size: 8.5pt; line-height: 1.6; }
   .asa-esign .fields { font-size: 8.5pt; color: #555555; line-height: 2; }
   .asa-esign .fields .blank { border-bottom: 1px solid #bbbbbb; display: inline-block; width: 58%; }
   .asa-footer { margin-top: 10mm; border-top: 1px solid #dcdcdc; padding-top: 3mm; font-size: 7.5pt; letter-spacing: .5pt; color: #6e6e6e; display: table; width: 100%; }
@@ -158,22 +158,14 @@
     <div class="title">Assinatura das partes</div>
     <div class="asa-sign-grid">
       <div class="asa-esign">
-        <div class="stamp">
-          <div class="signed">Assinatura</div>
-          <div class="who">{{ ctx.office_legal_name | e }}</div>
-          <div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</div>
-        </div>
+        <div class="space"></div><div class="line"><div class="who">{{ ctx.office_legal_name | e }}</div><div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</div></div>
         <div class="fields">
           Data: <span class="blank">&nbsp;</span><br>
           Se assinado digitalmente, plataforma / código de verificação: <span class="blank">&nbsp;</span>
         </div>
       </div>
       <div class="asa-esign">
-        <div class="stamp">
-          <div class="signed">Assinatura</div>
-          <div class="who">{{ ctx.client_name | e }}</div>
-          <div class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</div>
-        </div>
+        <div class="space"></div><div class="line"><div class="who">{{ ctx.client_name | e }}</div><div class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</div></div>
         <div class="fields">
           Data: <span class="blank">&nbsp;</span><br>
           Se assinado digitalmente, plataforma / código de verificação: <span class="blank">&nbsp;</span>
