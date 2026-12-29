@@ -1,42 +1,91 @@
 {% set ctx = build_contract_context(doc) %}
 <style>
   .print-format { margin: 0; padding: 0; page-size: A4; orientation: Portrait; }
-  @page { size: A4 portrait; margin: 18mm 20mm; }
+  @page { size: A4 portrait; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; color: #171717; font-family: Arial, Helvetica, sans-serif; }
-  .asa-contract { font-size: 10.5pt; line-height: 1.55; }
-  .asa-contract-brand { border-bottom: 2px solid #111111; padding-bottom: 10px; margin-bottom: 22px; }
-  .asa-contract-brand .name { font-family: Georgia, "Times New Roman", serif; font-size: 17pt; }
-  .asa-contract-brand .role { font-size: 8pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; }
-  .asa-contract h1 { font-family: Georgia, "Times New Roman", serif; font-size: 19pt; font-weight: 400; text-align: center; margin: 0 0 4px; }
-  .asa-contract .number { text-align: center; color: #555555; font-size: 9.5pt; margin-bottom: 22px; }
-  .asa-contract h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .6pt; margin: 24px 0 8px; border-bottom: 1px solid #bbbbbb; padding-bottom: 5px; }
-  .asa-contract p { margin: 0 0 9px; text-align: justify; }
-  .asa-contract ul { margin: 0 0 9px; padding-left: 20px; }
-  .asa-contract li { margin-bottom: 4px; text-align: justify; }
-  .asa-contract table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-  .asa-contract th, .asa-contract td { border-bottom: 1px solid #dddddd; padding: 7px 8px; text-align: left; }
-  .asa-contract th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .8pt; color: #555555; }
-  .asa-signatures { margin-top: 44px; }
-  .asa-sign { margin-bottom: 40px; }
-  .asa-sign .line { border-top: 1px solid #111111; width: 72%; padding-top: 6px; }
+  .asa-cover { width: 210mm; height: 296mm; background: #111111; color: #ffffff; page-break-after: always; position: relative; overflow: hidden; }
+  .asa-cover-band { position: absolute; left: 0; top: 0; width: 58mm; height: 296mm; background: #e8e8e8; border-right: 1px solid #c6c6c6; text-align: center; padding: 30mm 10mm; }
+  .asa-cover-band img { max-width: 38mm; max-height: 90mm; }
+  .asa-cover-band .brand { font-family: Georgia, "Times New Roman", serif; font-size: 15pt; color: #111111; margin-top: 8mm; }
+  .asa-cover-band .role { font-size: 7.5pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; margin-top: 2mm; line-height: 1.7; }
+  .asa-cover-copy { position: absolute; left: 58mm; right: 0; top: 0; height: 296mm; padding: 38mm 20mm 22mm; }
+  .asa-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 1.6pt; text-transform: uppercase; color: #b8b8b8; margin-bottom: 6mm; }
+  .asa-cover-copy h1 { font-family: Georgia, "Times New Roman", serif; font-size: 30pt; line-height: 1.15; font-weight: 400; margin: 0 0 7mm; color: #ffffff; }
+  .asa-cover-client { font-size: 12pt; color: #cccccc; margin-bottom: 4mm; }
+  .asa-cover-project { font-size: 10.5pt; color: #e4e4e4; line-height: 1.6; }
+  .asa-cover-meta { position: absolute; left: 20mm; right: 20mm; bottom: 20mm; border-top: 1px solid #363636; padding-top: 5mm; font-size: 9pt; line-height: 1.9; color: #cccccc; }
+  .asa-cover-meta b { color: #ffffff; }
+  .asa-contract { font-size: 10.5pt; line-height: 1.58; padding: 16mm 19mm 18mm; background: #ffffff; }
+  .asa-topbar { display: table; width: 100%; border-bottom: 2px solid #111111; padding-bottom: 4mm; margin-bottom: 8mm; }
+  .asa-topbar .brand { display: table-cell; font-family: Georgia, "Times New Roman", serif; font-size: 14pt; }
+  .asa-topbar .meta { display: table-cell; text-align: right; font-size: 8pt; letter-spacing: 1pt; text-transform: uppercase; color: #666666; vertical-align: middle; }
+  .asa-parties { display: table; width: 100%; border-spacing: 4mm 0; margin: 0 -4mm 6mm; }
+  .asa-party { display: table-cell; width: 50%; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 5mm 6mm; vertical-align: top; }
+  .asa-party .label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.2pt; text-transform: uppercase; color: #666666; margin-bottom: 2mm; }
+  .asa-party .name { font-family: Georgia, "Times New Roman", serif; font-size: 12.5pt; margin-bottom: 1.5mm; }
+  .asa-party .detail { font-size: 9pt; color: #555555; line-height: 1.55; }
+  .asa-contract h2 { font-family: Georgia, "Times New Roman", serif; font-size: 13pt; font-weight: 400; text-transform: uppercase; letter-spacing: .5pt; margin: 9mm 0 3.5mm; background: #111111; color: #ffffff; padding: 3mm 4.5mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.18); page-break-after: avoid; }
+  .asa-contract p { margin: 0 0 3mm; text-align: justify; }
+  .asa-contract ul { margin: 0 0 3mm; padding-left: 6mm; }
+  .asa-contract li { margin-bottom: 1.5mm; text-align: justify; }
+  .asa-value-card { background: #111111; color: #ffffff; box-shadow: 0 2mm 6mm rgba(0,0,0,.22); padding: 5mm 6mm; margin: 4mm 0 5mm; page-break-inside: avoid; }
+  .asa-value-card .label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.2pt; text-transform: uppercase; color: #b8b8b8; }
+  .asa-value-card .amount { font-family: Georgia, "Times New Roman", serif; font-size: 20pt; margin-top: 1mm; }
+  .asa-contract table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.10); }
+  .asa-contract th { background: #111111; color: #ffffff; font-size: 8pt; text-transform: uppercase; letter-spacing: .8pt; padding: 2.5mm 3mm; text-align: left; }
+  .asa-contract td { border-bottom: 1px solid #dddddd; padding: 2.5mm 3mm; text-align: left; background: #ffffff; }
+  .asa-signatures { margin-top: 12mm; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 8mm 8mm 2mm; page-break-inside: avoid; }
+  .asa-sign { margin-bottom: 11mm; }
+  .asa-sign .line { border-top: 1px solid #111111; width: 78%; padding-top: 2mm; }
   .asa-sign .who { font-weight: 700; text-transform: uppercase; }
   .asa-sign .detail { color: #555555; font-size: 9.5pt; }
+  .asa-footer { margin-top: 10mm; border-top: 1px solid #dcdcdc; padding-top: 3mm; font-size: 7.5pt; letter-spacing: .5pt; color: #6e6e6e; display: table; width: 100%; }
+  .asa-footer span { display: table-cell; }
+  .asa-footer span:last-child { text-align: right; }
 </style>
+<div class="asa-cover">
+  <div class="asa-cover-band">
+    {% if ctx.logo %}<img src="{{ ctx.logo }}">{% endif %}
+    <div class="brand">Andressa Souza</div>
+    <div class="role">Arquiteta e Urbanista{% if ctx.office_cau %}<br>CAU {{ ctx.office_cau | e }}{% endif %}</div>
+  </div>
+  <div class="asa-cover-copy">
+    <div class="asa-eyebrow">Contrato</div>
+    <h1>Prestação de Serviços de Arquitetura</h1>
+    <div class="asa-cover-client">{{ ctx.client_name | e }}</div>
+    {% if ctx.project_title or ctx.project_type %}<div class="asa-cover-project">{{ (ctx.project_title or ctx.project_type) | e }}{% if ctx.project_location %} · {{ ctx.project_location | e }}{% endif %}</div>{% endif %}
+    <div class="asa-cover-meta">
+      Contrato <b>{{ ctx.contract_number | e }}</b><br>
+      {% if ctx.proposal_number %}Proposta aprovada <b>{{ ctx.proposal_number | e }}</b>{% if ctx.acceptance_code %} · código de conferência <b>{{ ctx.acceptance_code | e }}</b>{% endif %}<br>{% endif %}
+      Valor total <b>{{ ctx.total_amount | e }}</b>
+    </div>
+  </div>
+</div>
 <div class="asa-contract">
-  <div class="asa-contract-brand">
-    <div class="name">Andressa Souza</div>
-    <div class="role">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %}</div>
+  <div class="asa-topbar">
+    <div class="brand">Andressa Souza</div>
+    <div class="meta">Contrato {{ ctx.contract_number | e }}</div>
   </div>
 
-  <h1>Contrato de Prestação de Serviços de Arquitetura</h1>
-  <div class="number">{{ ctx.contract_number | e }}{% if ctx.proposal_number %} · referente à proposta {{ ctx.proposal_number | e }}{% endif %}</div>
+  <div class="asa-parties">
+    <div class="asa-party">
+      <div class="label">Contratante</div>
+      <div class="name">{{ ctx.client_name | e }}</div>
+      <div class="detail">{% if ctx.client_cpf %}CPF {{ ctx.client_cpf | e }}<br>{% endif %}{{ ctx.client_address | e }}</div>
+    </div>
+    <div class="asa-party">
+      <div class="label">Contratada</div>
+      <div class="name">{{ ctx.office_legal_name | e }}</div>
+      <div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %}{% if ctx.office_document %}<br>CPF/CNPJ {{ ctx.office_document | e }}{% endif %}{% if ctx.office_address %}<br>{{ ctx.office_address | e }}{% endif %}</div>
+    </div>
+  </div>
 
   <p><b>{{ ctx.client_name | e }}</b>{% if ctx.client_cpf %}, pessoa física inscrita no CPF sob o nº {{ ctx.client_cpf | e }}{% endif %}{% if ctx.client_address %}, residente em {{ ctx.client_address | e }}{% endif %}, doravante <b>CONTRATANTE</b>, firma o presente contrato de prestação de serviços com <b>{{ ctx.office_legal_name | e }}</b>, Arquiteta e Urbanista{% if ctx.office_cau %}, CAU nº {{ ctx.office_cau | e }}{% endif %}{% if ctx.office_document %}, inscrita no CPF/CNPJ sob o nº {{ ctx.office_document | e }}{% endif %}{% if ctx.office_address %}, com escritório em {{ ctx.office_address | e }}{% endif %}, doravante <b>CONTRATADA</b>, nos termos que seguem.</p>
   {% if ctx.accepted_at %}<p>Este contrato decorre da proposta {{ ctx.proposal_number | e }}, aceita pelo CONTRATANTE em {{ ctx.accepted_at | e }}{% if ctx.acceptance_code %} (código de conferência {{ ctx.acceptance_code | e }}){% endif %}, cujo PDF aprovado fica anexado à proposta no sistema da CONTRATADA e integra este instrumento para todos os fins.</p>{% endif %}
 
   <h2>Cláusula Primeira – Do Objeto</h2>
-  <p>O presente contrato tem por objeto a prestação de serviços de arquitetura para <b>{{ ctx.project_title or ctx.project_type or "o projeto descrito na proposta aprovada" | e }}</b>{% if ctx.project_type and ctx.project_title %} ({{ ctx.project_type | e }}){% endif %}{% if ctx.project_location %}, localizado em {{ ctx.project_location | e }}{% endif %}.</p>
+  <p>O presente contrato tem por objeto a prestação de serviços de arquitetura para <b>{{ (ctx.project_title or ctx.project_type or "o projeto descrito na proposta aprovada") | e }}</b>{% if ctx.project_type and ctx.project_title %} ({{ ctx.project_type | e }}){% endif %}{% if ctx.project_location %}, localizado em {{ ctx.project_location | e }}{% endif %}.</p>
   {% if ctx.project_summary %}<p>{{ ctx.project_summary | e }}</p>{% endif %}
 
   <h2>Cláusula Segunda – Dos Serviços e Entregáveis</h2>
@@ -60,6 +109,7 @@
 
   <h2>Cláusula Quarta – Dos Honorários</h2>
   <p>Pela elaboração dos serviços ora contratados, o valor total é de <b>{{ ctx.total_amount | e }}</b>, a ser pago da seguinte forma:</p>
+  <div class="asa-value-card"><div class="label">Valor total do contrato</div><div class="amount">{{ ctx.total_amount | e }}</div></div>
   <table>
     <tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>
     {% for row in ctx.installments %}<tr><td>{{ row.description | e }}</td><td>{{ row.due_date | e }}</td><td>{{ row.amount | e }}</td></tr>{% endfor %}
@@ -113,4 +163,5 @@
       <div class="line"><span class="detail">Testemunha 2 – nome e CPF</span></div>
     </div>
   </div>
+  <div class="asa-footer"><span>Andressa Souza · Arquiteta e Urbanista</span><span>Contrato {{ ctx.contract_number | e }}</span></div>
 </div>

@@ -11,7 +11,7 @@ import frappe
 from frappe.utils import cint, flt, formatdate
 
 from andressa_studio.domain import acceptance_code
-from andressa_studio.proposal_print import _split_lines, format_brl
+from andressa_studio.proposal_print import _asset_data_uri, _split_lines, format_brl
 
 # Padrões do modelo de contrato da Andressa; editáveis em Integrações Andressa.
 DEFAULTS = {
@@ -60,8 +60,22 @@ def _address(doc):
     if city:
         parts.append(f"{city}/{state}" if state else city)
     if postal:
-        parts.append(f"CEP {postal}")
+        parts.append(f"CEP {_format_cep(postal)}")
     return ", ".join(parts)
+
+
+def _format_cpf(value):
+    digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+    if len(digits) == 11:
+        return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"
+    return str(value or "").strip()
+
+
+def _format_cep(value):
+    digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+    if len(digits) == 8:
+        return f"{digits[:5]}-{digits[5:]}"
+    return str(value or "").strip()
 
 
 def _long_date(value):
@@ -98,9 +112,9 @@ def build_contract_context(doc):
         "contract_number": doc.get("name") or "",
         "proposal_number": doc.get("proposal") or "",
         "acceptance_code": acceptance_code(proposal.get("acceptance_token")) if proposal else "",
-        "accepted_at": formatdate(proposal.get("accepted_at")) if proposal and proposal.get("accepted_at") else "",
+        "accepted_at": frappe.utils.getdate(proposal.get("accepted_at")).strftime("%d/%m/%Y") if proposal and proposal.get("accepted_at") else "",
         "client_name": (doc.get("client_name") or "").strip(),
-        "client_cpf": (doc.get("cpf") or "").strip(),
+        "client_cpf": _format_cpf(doc.get("cpf")),
         "client_address": _address(doc),
         "office_legal_name": str(_setting("office_legal_name")).strip(),
         "office_document": str(_setting("office_document") or "").strip(),
@@ -125,5 +139,7 @@ def build_contract_context(doc):
         "termination_percent": flt(_setting("termination_percent")),
         "validity_months": cint(_setting("contract_validity_months")),
         "forum": str(_setting("contract_forum")).strip(),
+        "logo": _asset_data_uri("logo.png"),
+        "logo_light": _asset_data_uri("logo-light.png"),
         "signature_place_date": f"{city}, {_long_date(doc.get('contract_date'))}",
     }
