@@ -26,52 +26,52 @@
 <div class="asa-contract">
   <div class="asa-contract-brand">
     <div class="name">Andressa Souza</div>
-    <div class="role">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau }}{% endif %}</div>
+    <div class="role">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %}</div>
   </div>
 
   <h1>Contrato de Prestação de Serviços de Arquitetura</h1>
-  <div class="number">{{ ctx.contract_number }}{% if ctx.proposal_number %} · referente à proposta {{ ctx.proposal_number }}{% endif %}</div>
+  <div class="number">{{ ctx.contract_number | e }}{% if ctx.proposal_number %} · referente à proposta {{ ctx.proposal_number | e }}{% endif %}</div>
 
-  <p><b>{{ ctx.client_name }}</b>{% if ctx.client_cpf %}, pessoa física inscrita no CPF sob o nº {{ ctx.client_cpf }}{% endif %}{% if ctx.client_address %}, residente em {{ ctx.client_address }}{% endif %}, doravante <b>CONTRATANTE</b>, firma o presente contrato de prestação de serviços com <b>{{ ctx.office_legal_name }}</b>, Arquiteta e Urbanista{% if ctx.office_cau %}, CAU nº {{ ctx.office_cau }}{% endif %}{% if ctx.office_document %}, inscrita no CPF/CNPJ sob o nº {{ ctx.office_document }}{% endif %}{% if ctx.office_address %}, com escritório em {{ ctx.office_address }}{% endif %}, doravante <b>CONTRATADA</b>, nos termos que seguem.</p>
-  {% if ctx.accepted_at %}<p>Este contrato decorre da proposta {{ ctx.proposal_number }}, aceita pelo CONTRATANTE em {{ ctx.accepted_at }}{% if ctx.acceptance_code %} (código de conferência {{ ctx.acceptance_code }}){% endif %}, cujo PDF aprovado fica anexado à proposta no sistema da CONTRATADA e integra este instrumento para todos os fins.</p>{% endif %}
+  <p><b>{{ ctx.client_name | e }}</b>{% if ctx.client_cpf %}, pessoa física inscrita no CPF sob o nº {{ ctx.client_cpf | e }}{% endif %}{% if ctx.client_address %}, residente em {{ ctx.client_address | e }}{% endif %}, doravante <b>CONTRATANTE</b>, firma o presente contrato de prestação de serviços com <b>{{ ctx.office_legal_name | e }}</b>, Arquiteta e Urbanista{% if ctx.office_cau %}, CAU nº {{ ctx.office_cau | e }}{% endif %}{% if ctx.office_document %}, inscrita no CPF/CNPJ sob o nº {{ ctx.office_document | e }}{% endif %}{% if ctx.office_address %}, com escritório em {{ ctx.office_address | e }}{% endif %}, doravante <b>CONTRATADA</b>, nos termos que seguem.</p>
+  {% if ctx.accepted_at %}<p>Este contrato decorre da proposta {{ ctx.proposal_number | e }}, aceita pelo CONTRATANTE em {{ ctx.accepted_at | e }}{% if ctx.acceptance_code %} (código de conferência {{ ctx.acceptance_code | e }}){% endif %}, cujo PDF aprovado fica anexado à proposta no sistema da CONTRATADA e integra este instrumento para todos os fins.</p>{% endif %}
 
   <h2>Cláusula Primeira – Do Objeto</h2>
-  <p>O presente contrato tem por objeto a prestação de serviços de arquitetura para <b>{{ ctx.project_title or ctx.project_type or "o projeto descrito na proposta aprovada" }}</b>{% if ctx.project_type and ctx.project_title %} ({{ ctx.project_type }}){% endif %}{% if ctx.project_location %}, localizado em {{ ctx.project_location }}{% endif %}.</p>
-  {% if ctx.project_summary %}<p>{{ ctx.project_summary }}</p>{% endif %}
+  <p>O presente contrato tem por objeto a prestação de serviços de arquitetura para <b>{{ ctx.project_title or ctx.project_type or "o projeto descrito na proposta aprovada" | e }}</b>{% if ctx.project_type and ctx.project_title %} ({{ ctx.project_type | e }}){% endif %}{% if ctx.project_location %}, localizado em {{ ctx.project_location | e }}{% endif %}.</p>
+  {% if ctx.project_summary %}<p>{{ ctx.project_summary | e }}</p>{% endif %}
 
   <h2>Cláusula Segunda – Dos Serviços e Entregáveis</h2>
   <p>O projeto será desenvolvido nas etapas de entrevista e levantamento, estudo preliminar/anteprojeto, perspectivas 3D e projeto executivo, conforme o escopo contratado, e entregue na forma de documentação digital.</p>
   {% if ctx.scope %}
   <p>Estão incluídos neste contrato os seguintes serviços, conforme a proposta aprovada:</p>
   <ul>
-    {% for item in ctx.scope %}<li><b>{{ item.item_name }}</b>{% if item.description %} — {{ item.description }}{% endif %}</li>{% endfor %}
+    {% for item in ctx.scope %}<li><b>{{ item.item_name | e }}</b>{% if item.description %} — {{ item.description | e }}{% endif %}</li>{% endfor %}
   </ul>
   {% endif %}
-  {% if ctx.delivery_terms %}<p>Forma de entrega: {{ ctx.delivery_terms }}</p>{% endif %}
+  {% if ctx.delivery_terms %}<p>Forma de entrega: {{ ctx.delivery_terms | e }}</p>{% endif %}
 
   <h2>Cláusula Terceira – Dos Prazos</h2>
   <ul>
-    {% if ctx.preliminary_deadline %}<li>Estudo preliminar/anteprojeto: {{ ctx.preliminary_deadline }}.</li>{% endif %}
+    {% if ctx.preliminary_deadline %}<li>Estudo preliminar/anteprojeto: {{ ctx.preliminary_deadline | e }}.</li>{% endif %}
     <li>Revisões de cada etapa: até 07 (sete) dias úteis após o envio das modificações pelo CONTRATANTE.</li>
-    {% if ctx.execution_deadline %}<li>Projeto executivo: {{ ctx.execution_deadline }}, após a aprovação do estudo pelo CONTRATANTE.</li>{% endif %}
+    {% if ctx.execution_deadline %}<li>Projeto executivo: {{ ctx.execution_deadline | e }}, após a aprovação do estudo pelo CONTRATANTE.</li>{% endif %}
   </ul>
   <p>Os prazos acima constituem o mínimo necessário para o desenvolvimento técnico dos serviços, podendo ser dilatados por evento fortuito, força maior ou outro acontecimento que independa da vontade da CONTRATADA. Não serão contados os dias em que o projeto ficar retido pelo CONTRATANTE para apreciação, nem os dias em que a execução for impedida ou dificultada pelo CONTRATANTE, que serão acrescidos ao prazo.</p>
   <p>O início dos serviços fica condicionado à assinatura deste contrato e à quitação integral da entrada prevista na cláusula seguinte.</p>
 
   <h2>Cláusula Quarta – Dos Honorários</h2>
-  <p>Pela elaboração dos serviços ora contratados, o valor total é de <b>{{ ctx.total_amount }}</b>, a ser pago da seguinte forma:</p>
+  <p>Pela elaboração dos serviços ora contratados, o valor total é de <b>{{ ctx.total_amount | e }}</b>, a ser pago da seguinte forma:</p>
   <table>
     <tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>
-    {% for row in ctx.installments %}<tr><td>{{ row.description }}</td><td>{{ row.due_date }}</td><td>{{ row.amount }}</td></tr>{% endfor %}
+    {% for row in ctx.installments %}<tr><td>{{ row.description | e }}</td><td>{{ row.due_date | e }}</td><td>{{ row.amount | e }}</td></tr>{% endfor %}
   </table>
-  <p>Os pagamentos efetuados após o vencimento sofrerão multa de {{ "%g"|format(ctx.late_fee_percent) }}% sobre o valor da parcela em atraso.</p>
-  <p>Estão inclusas {{ ctx.included_revisions }} revisões por etapa, sem custo adicional. Revisões além das inclusas, ou solicitadas após a aprovação da respectiva etapa, serão cobradas a {{ ctx.extra_revision_amount }} por revisão adicional.</p>
-  <p>Estão inclusas até {{ ctx.included_weekly_visits }} visitas técnicas semanais durante a execução; visitas adicionais solicitadas pelo CONTRATANTE serão remuneradas a {{ ctx.extra_visit_amount }} cada, pagas na sua efetivação.</p>
+  <p>Os pagamentos efetuados após o vencimento sofrerão multa de {{ "%g"|format(ctx.late_fee_percent) | e }}% sobre o valor da parcela em atraso.</p>
+  <p>Estão inclusas {{ ctx.included_revisions | e }} revisões por etapa, sem custo adicional. Revisões além das inclusas, ou solicitadas após a aprovação da respectiva etapa, serão cobradas a {{ ctx.extra_revision_amount | e }} por revisão adicional.</p>
+  <p>Estão inclusas até {{ ctx.included_weekly_visits | e }} visitas técnicas semanais durante a execução; visitas adicionais solicitadas pelo CONTRATANTE serão remuneradas a {{ ctx.extra_visit_amount | e }} cada, pagas na sua efetivação.</p>
 
   <h2>Cláusula Quinta – Do Que Não Está Incluído</h2>
   {% if ctx.not_included_lines %}
   <ul>
-    {% for line in ctx.not_included_lines %}<li>{{ line }}</li>{% endfor %}
+    {% for line in ctx.not_included_lines %}<li>{{ line | e }}</li>{% endfor %}
   </ul>
   {% endif %}
   <p>Também não constam do preço: projetos complementares que se façam necessários (estrutural, elétrico, hidrossanitário, prevenção e combate a incêndio, estudos de impacto e licenças ambientais), registro e taxas junto à Prefeitura e demais órgãos, emolumentos, impostos e custos de viagens e estadias fora do município do projeto. Itens fora do escopo contratado serão objeto de aditivo, com valor e prazo próprios, aprovados previamente pelo CONTRATANTE.</p>
@@ -88,23 +88,23 @@
 
   <h2>Cláusula Sétima – Da Rescisão e Extinção</h2>
   <p>O CONTRATANTE poderá interromper os trabalhos a qualquer momento, assegurado à CONTRATADA o término da etapa em andamento e a sua consequente remuneração.</p>
-  <p>Este contrato se extinguirá: pela entrega do objeto e pagamento dos valores correspondentes; por rescisão unilateral do CONTRATANTE por justa causa, com o pagamento do que já foi realizado; por rescisão unilateral do CONTRATANTE sem justa causa, com o pagamento de {{ "%g"|format(ctx.termination_percent) }}% do valor total previsto na Cláusula Quarta; por infração de qualquer cláusula deste contrato; por insolvência, falência ou recuperação de qualquer das partes; ou amigavelmente, por distrato.</p>
+  <p>Este contrato se extinguirá: pela entrega do objeto e pagamento dos valores correspondentes; por rescisão unilateral do CONTRATANTE por justa causa, com o pagamento do que já foi realizado; por rescisão unilateral do CONTRATANTE sem justa causa, com o pagamento de {{ "%g"|format(ctx.termination_percent) | e }}% do valor total previsto na Cláusula Quarta; por infração de qualquer cláusula deste contrato; por insolvência, falência ou recuperação de qualquer das partes; ou amigavelmente, por distrato.</p>
 
   <h2>Cláusula Oitava – Da Vigência e Disposições Finais</h2>
-  <p>A vigência deste contrato vai da sua assinatura até a entrega da última etapa e o pagamento do valor correspondente, pelo prazo máximo de {{ ctx.validity_months }} meses contados da assinatura, salvo prorrogação expressa e formalmente acordada entre as partes.</p>
+  <p>A vigência deste contrato vai da sua assinatura até a entrega da última etapa e o pagamento do valor correspondente, pelo prazo máximo de {{ ctx.validity_months | e }} meses contados da assinatura, salvo prorrogação expressa e formalmente acordada entre as partes.</p>
   <p>A tolerância de qualquer das partes quanto ao descumprimento de obrigações não importa em novação, podendo exigir a fiel execução do contrato a qualquer tempo. Este contrato obriga os sucessores das partes, a qualquer título.</p>
   <p>As partes reconhecem a validade da assinatura eletrônica deste instrumento, nos termos da Medida Provisória nº 2.200-2/2001 e da Lei nº 14.063/2020.</p>
-  <p>Fica eleito o foro da comarca de {{ ctx.forum }} para dirimir quaisquer controvérsias decorrentes deste contrato, com renúncia a qualquer outro, por mais privilegiado que seja.</p>
+  <p>Fica eleito o foro da comarca de {{ ctx.forum | e }} para dirimir quaisquer controvérsias decorrentes deste contrato, com renúncia a qualquer outro, por mais privilegiado que seja.</p>
   <p>E, por estarem justas e acordadas, as partes firmam o presente contrato em duas vias de igual teor e forma.</p>
 
-  <p style="margin-top: 28px;">{{ ctx.signature_place_date }}</p>
+  <p style="margin-top: 28px;">{{ ctx.signature_place_date | e }}</p>
 
   <div class="asa-signatures">
     <div class="asa-sign">
-      <div class="line"><span class="who">{{ ctx.office_legal_name }}</span><br><span class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} – CAU {{ ctx.office_cau }}{% endif %} · CONTRATADA</span></div>
+      <div class="line"><span class="who">{{ ctx.office_legal_name | e }}</span><br><span class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} – CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</span></div>
     </div>
     <div class="asa-sign">
-      <div class="line"><span class="who">{{ ctx.client_name }}</span><br><span class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf }} · {% endif %}CONTRATANTE</span></div>
+      <div class="line"><span class="who">{{ ctx.client_name | e }}</span><br><span class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</span></div>
     </div>
     <div class="asa-sign">
       <div class="line"><span class="detail">Testemunha 1 – nome e CPF</span></div>

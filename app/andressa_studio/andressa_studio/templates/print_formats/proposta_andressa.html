@@ -160,13 +160,13 @@
       <div class="asa-draft-banner">Prévia de rascunho · Documento incompleto</div>
       {% endif %}
       <h1>Proposta comercial</h1>
-      <h2>{{ ctx.project_title|e }}</h2>
+      <h2>{{ ctx.project_title| e }}</h2>
       <div class="asa-cover-client">
-        {{ ctx.client_name|e }}{% if ctx.project_location %} · {{ ctx.project_location|e }}{% endif %}
+        {{ ctx.client_name| e }}{% if ctx.project_location %} · {{ ctx.project_location| e }}{% endif %}
       </div>
       <div class="asa-cover-meta">
-        <div>Proposta {{ ctx.proposal_number|e }} · Emissão: {{ ctx.proposal_date_formatted|e }}</div>
-        <div>Validade: {{ ctx.valid_until_formatted|e }}{% if ctx.validity_days %} ({{ ctx.validity_days }} dias){% endif %}</div>
+        <div>Proposta {{ ctx.proposal_number| e }} · Emissão: {{ ctx.proposal_date_formatted| e }}</div>
+        <div>Validade: {{ ctx.valid_until_formatted| e }}{% if ctx.validity_days %} ({{ ctx.validity_days | e }} dias){% endif %}</div>
       </div>
     </div>
   </section>
@@ -195,31 +195,31 @@
   <!-- PÁGINA 3: PROJETO SOLICITADO -->
   <section class="asa-page">
     <div class="asa-eyebrow">01 · Projeto solicitado</div>
-    <h2>{{ ctx.project_title|e }}</h2>
+    <h2>{{ ctx.project_title| e }}</h2>
     {% if ctx.project_summary %}
-    <p class="asa-muted">{{ ctx.project_summary|e }}</p>
+    <p class="asa-muted">{{ ctx.project_summary| e }}</p>
     {% else %}
-    <p class="asa-muted">Especificação comercial elaborada para o atendimento de {{ ctx.client_name|e }}.</p>
+    <p class="asa-muted">Especificação comercial elaborada para o atendimento de {{ ctx.client_name| e }}.</p>
     {% endif %}
     <div class="asa-grid-4">
-      <div class="asa-card"><div class="asa-label">Cliente</div><div class="asa-value">{{ ctx.client_name|e }}</div></div>
-      <div class="asa-card"><div class="asa-label">Tipo de projeto</div><div class="asa-value">{{ (ctx.project_type or 'A confirmar')|e }}</div></div>
-      <div class="asa-card"><div class="asa-label">Localização</div><div class="asa-value">{{ (ctx.project_location or 'A confirmar')|e }}</div></div>
-      <div class="asa-card"><div class="asa-label">Área aproximada</div><div class="asa-value">{{ (ctx.project_area or 'A confirmar')|e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Cliente</div><div class="asa-value">{{ ctx.client_name| e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Tipo de projeto</div><div class="asa-value">{{ (ctx.project_type or 'A confirmar')| e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Localização</div><div class="asa-value">{{ (ctx.project_location or 'A confirmar')| e }}</div></div>
+      <div class="asa-card"><div class="asa-label">Área aproximada</div><div class="asa-value">{{ (ctx.project_area or 'A confirmar')| e }}</div></div>
     </div>
     <div class="asa-discovery-grid">
-      <div class="asa-card"><h3>Briefing</h3><p class="asa-muted">{{ (ctx.briefing or 'O briefing será consolidado na etapa inicial com o cliente.')|e }}</p></div>
-      <div class="asa-card"><h3>Necessidades e expectativas</h3><p class="asa-muted">{{ (ctx.client_needs or 'As necessidades funcionais e expectativas serão detalhadas no levantamento.')|e }}</p></div>
+      <div class="asa-card"><h3>Briefing</h3><p class="asa-muted">{{ (ctx.briefing or 'O briefing será consolidado na etapa inicial com o cliente.')| e }}</p></div>
+      <div class="asa-card"><h3>Necessidades e expectativas</h3><p class="asa-muted">{{ (ctx.client_needs or 'As necessidades funcionais e expectativas serão detalhadas no levantamento.')| e }}</p></div>
     </div>
     {% if ctx.priorities %}
     <div class="asa-dark-card asa-priorities">
       <h3>Necessidades e prioridades identificadas</h3>
       <ul class="asa-clean">
-        {% for item in ctx.priorities %}<li>{{ item|e }}</li>{% endfor %}
+        {% for item in ctx.priorities %}<li>{{ item| e }}</li>{% endfor %}
       </ul>
     </div>
     {% endif %}
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>03</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>03</span></div>
   </section>
 
   <!-- PÁGINA 4: ESCOPO -->
@@ -233,9 +233,9 @@
     <div class="asa-scope-list">
       {% for row in ctx.selected_services %}
       <div class="asa-scope-item">
-        <span class="asa-scope-num">{{ '%02d'|format(loop.index) }}</span>
-        <span class="asa-scope-name">{{ row.item_name|e }}</span>
-        {% if row.description %}<span class="asa-scope-desc">{{ row.description|e }}</span>{% endif %}
+        <span class="asa-scope-num">{{ '%02d'|format(loop.index) | e }}</span>
+        <span class="asa-scope-name">{{ row.item_name| e }}</span>
+        {% if row.description %}<span class="asa-scope-desc">{{ row.description| e }}</span>{% endif %}
       </div>
       {% endfor %}
     </div>
@@ -245,7 +245,7 @@
     </div>
     {% endif %}
     <p class="asa-muted" style="font-size:8pt;margin-top:4mm">Apenas os serviços listados acima integram esta proposta. Itens adicionais poderão ser avaliados em aditivo antes da contratação.</p>
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>04</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>04</span></div>
   </section>
 
   <!-- PÁGINA 5: PROCESSO E PRAZOS -->
@@ -254,22 +254,22 @@
     <h2>Um processo claro, do briefing à entrega final.</h2>
     <div class="asa-timeline">
       <div><div class="asa-step-num">01</div><h3>Entrevista</h3><p>Levantamento de dados e plano de necessidades: captar o que você necessita, seus sonhos, exigências e gostos para um projeto personalizado.</p></div>
-      <div><div class="asa-step-num">02</div><h3>Estudo preliminar</h3><p>Após captar as informações necessárias, é elaborado um pré-projeto, chamado de estudo preliminar. <b>Prazo: {{ (ctx.preliminary_deadline or 'até 07 dias úteis após o levantamento')|e }}</b></p></div>
+      <div><div class="asa-step-num">02</div><h3>Estudo preliminar</h3><p>Após captar as informações necessárias, é elaborado um pré-projeto, chamado de estudo preliminar. <b>Prazo: {{ (ctx.preliminary_deadline or 'até 07 dias úteis após o levantamento')| e }}</b></p></div>
       <div><div class="asa-step-num">03</div><h3>Imagens em 3D</h3><p>Para uma melhor compreensão de como ficará o espaço, é feito um projeto em 3D, com a paleta de cores e texturas escolhidas para dar início ao projeto executivo.</p></div>
-      <div><div class="asa-step-num">04</div><h3>Projeto executivo</h3><p>Após a escolha e definição de todos os ambientes, é dado início ao projeto executivo, com todas as plantas e seus respectivos detalhamentos. <b>Prazo: {{ (ctx.execution_deadline or '20 a 30 dias úteis')|e }}</b></p></div>
+      <div><div class="asa-step-num">04</div><h3>Projeto executivo</h3><p>Após a escolha e definição de todos os ambientes, é dado início ao projeto executivo, com todas as plantas e seus respectivos detalhamentos. <b>Prazo: {{ (ctx.execution_deadline or '20 a 30 dias úteis')| e }}</b></p></div>
     </div>
     <div class="asa-card asa-deadline-box">
       <div class="asa-deadline-row">
         {% if ctx.estimated_days %}
-        <div class="asa-deadline-cell"><div class="asa-label">Prazo estimado total</div><div class="asa-value">{{ ctx.estimated_days }} dias</div></div>
+        <div class="asa-deadline-cell"><div class="asa-label">Prazo estimado total</div><div class="asa-value">{{ ctx.estimated_days | e }} dias</div></div>
         {% endif %}
-        <div class="asa-deadline-cell"><div class="asa-label">Estudo preliminar</div><div class="asa-value">{{ (ctx.preliminary_deadline or 'até 07 dias úteis após o levantamento')|e }}</div></div>
-        <div class="asa-deadline-cell"><div class="asa-label">Projeto executivo</div><div class="asa-value">{{ (ctx.execution_deadline or '20 a 30 dias úteis')|e }}</div></div>
-        <div class="asa-deadline-cell"><div class="asa-label">Validade da proposta</div><div class="asa-value">{{ ctx.valid_until_formatted|e }}</div></div>
+        <div class="asa-deadline-cell"><div class="asa-label">Estudo preliminar</div><div class="asa-value">{{ (ctx.preliminary_deadline or 'até 07 dias úteis após o levantamento')| e }}</div></div>
+        <div class="asa-deadline-cell"><div class="asa-label">Projeto executivo</div><div class="asa-value">{{ (ctx.execution_deadline or '20 a 30 dias úteis')| e }}</div></div>
+        <div class="asa-deadline-cell"><div class="asa-label">Validade da proposta</div><div class="asa-value">{{ ctx.valid_until_formatted| e }}</div></div>
       </div>
       <div class="asa-deadline-note">Os prazos são contados após assinatura do contrato, quitação da entrada e envio das informações iniciais, ficando suspensos enquanto houver aprovação pendente do cliente. Nenhuma obra é perfeita do começo ao fim — sempre ocorrem alguns imprevistos. Mas não precisa se preocupar: no final, sempre dá tudo certo!</div>
     </div>
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>05</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>05</span></div>
   </section>
 
   <!-- PÁGINA 6: PORTFÓLIO -->
@@ -291,7 +291,7 @@
       </div>
     </div>
     <p class="asa-portfolio-note">Registros fotográficos reais do acervo da arquiteta. Referências complementares por tipologia podem ser apresentadas mediante solicitação.</p>
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>06</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>06</span></div>
   </section>
 
   <!-- PÁGINA 7: INVESTIMENTO -->
@@ -304,32 +304,32 @@
     <div class="asa-invest-hero">
       <div>
         <div class="asa-label" style="color:#bbbbbb">Valor total dos honorários</div>
-        <div class="asa-amount">{{ ctx.amount_formatted|e }}</div>
+        <div class="asa-amount">{{ ctx.amount_formatted| e }}</div>
       </div>
       <div class="asa-validity">
         Validade da proposta
-        <strong>{{ ctx.valid_until_formatted|e }}</strong>
-        {% if ctx.validity_days %}{{ ctx.validity_days }} dias{% endif %}
+        <strong>{{ ctx.valid_until_formatted| e }}</strong>
+        {% if ctx.validity_days %}{{ ctx.validity_days | e }} dias{% endif %}
       </div>
     </div>
-    <h3>Condição de pagamento · {{ ctx.payment_mode|e }} ({{ ctx.installments_count }} parcela{{ 's' if ctx.installments_count != 1 else '' }})</h3>
+    <h3>Condição de pagamento · {{ ctx.payment_mode| e }} ({{ ctx.installments_count | e }} parcela{{ 's' if ctx.installments_count != 1 else '' | e }})</h3>
     {% if ctx.installment_rows %}
       {% for term in ctx.installment_rows[:6] %}
       <div class="asa-payment-item">
-        <div><strong>{{ term.label|e }}</strong>{% if term.detail %}<small>{{ term.detail|e }}</small>{% endif %}</div>
-        <div class="asa-payment-val">{{ term.amount|e }}</div>
+        <div><strong>{{ term.label| e }}</strong>{% if term.detail %}<small>{{ term.detail| e }}</small>{% endif %}</div>
+        <div class="asa-payment-val">{{ term.amount| e }}</div>
       </div>
       {% endfor %}
       {% if ctx.installment_rows|length > 6 %}
-      <p class="asa-muted" style="font-size:8pt">Parcelamento completo em {{ ctx.installments_count }} parcelas detalhado no contrato.</p>
+      <p class="asa-muted" style="font-size:8pt">Parcelamento completo em {{ ctx.installments_count | e }} parcelas detalhado no contrato.</p>
       {% endif %}
     {% else %}
       <div class="asa-card"><p class="asa-muted" style="margin-bottom:0">Valores das parcelas serão exibidos após a definição do valor total da proposta.</p></div>
     {% endif %}
     {% if ctx.payment_notes %}
-    <p class="asa-muted" style="font-size:8.5pt;margin-top:3mm">{{ ctx.payment_notes|e }}</p>
+    <p class="asa-muted" style="font-size:8.5pt;margin-top:3mm">{{ ctx.payment_notes| e }}</p>
     {% endif %}
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>07</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>07</span></div>
   </section>
 
   <!-- PÁGINA 8: CONDIÇÕES IMPORTANTES -->
@@ -337,14 +337,14 @@
     <div class="asa-eyebrow">06 · Condições comerciais</div>
     <h2>Transparência antes de começar.</h2>
     <div class="asa-conditions">
-      <div class="asa-card asa-condition"><h3>Revisões</h3><p>{{ ctx.revision_terms|e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Revisões</h3><p>{{ ctx.revision_terms| e }}</p></div>
       <div class="asa-card asa-condition"><h3>Não incluído</h3><p>Ver seção 07 · Considerações gerais.</p></div>
-      <div class="asa-card asa-condition"><h3>Aprovações</h3><p>{{ ctx.approval_terms|e }}</p></div>
-      <div class="asa-card asa-condition"><h3>Entrega</h3><p>{{ ctx.delivery_terms|e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Aprovações</h3><p>{{ ctx.approval_terms| e }}</p></div>
+      <div class="asa-card asa-condition"><h3>Entrega</h3><p>{{ ctx.delivery_terms| e }}</p></div>
       <div class="asa-card asa-condition"><h3>Prazos</h3><p>Alterações de escopo ou atrasos nas aprovações e informações do cliente podem ajustar o cronograma.</p></div>
       <div class="asa-card asa-condition"><h3>Próximo passo</h3><p>Após o aceite desta proposta, o contrato é preparado para assinatura e liberação do projeto após quitação da entrada.</p></div>
     </div>
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>08</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>08</span></div>
   </section>
 
   <!-- PÁGINA 9: CONSIDERAÇÕES GERAIS -->
@@ -355,10 +355,10 @@
     <div class="asa-included"><b>Incluso no valor do projeto:</b> assessoria de projeto de arquitetura junto à empresa executora da obra.</div>
     <h3>O que não está incluído</h3>
     <ul class="asa-clean asa-excluded">
-      {% for item in ctx.not_included_lines %}<li>{{ item|e }}</li>{% endfor %}
+      {% for item in ctx.not_included_lines %}<li>{{ item| e }}</li>{% endfor %}
     </ul>
     <p class="asa-muted" style="font-size:8.5pt;margin-top:4mm">Itens fora do escopo poderão ser avaliados em aditivo antes da contratação. As condições de revisões, aprovações e entrega seguem na seção 06 · Condições comerciais.</p>
-    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number|e }}</span><span>09</span></div>
+    <div class="asa-footer"><span>Andressa Souza Arquiteta · {{ ctx.proposal_number| e }}</span><span>09</span></div>
   </section>
 
   <!-- PÁGINA 10: PRÓXIMOS PASSOS E CONTATO -->
@@ -369,7 +369,7 @@
       {% if ctx.is_draft_incomplete %}
       <p>Esta é uma prévia em elaboração. A proposta final, com o aceite, é enviada após a conferência de todos os itens.</p>
       {% else %}
-      <p>Estando de acordo com o escopo, o investimento e os prazos apresentados, registre seu aceite pelo botão abaixo: ele abre o WhatsApp com a mensagem pronta, incluindo o código de conferência {{ ctx.acceptance_code|e }}. Na sequência, preparamos o contrato formal para assinatura.</p>
+      <p>Estando de acordo com o escopo, o investimento e os prazos apresentados, registre seu aceite pelo botão abaixo: ele abre o WhatsApp com a mensagem pronta, incluindo o código de conferência {{ ctx.acceptance_code| e }}. Na sequência, preparamos o contrato formal para assinatura.</p>
       {% endif %}
       <div class="asa-cta-actions">
         {% if ctx.whatsapp_accept_url and not ctx.is_draft_incomplete %}
@@ -384,8 +384,8 @@
       </div>
       <div class="asa-cta-contact">
         <strong>Andressa Souza Arquiteta</strong>
-        {{ ctx.architect_name|e }} · {{ ctx.architect_role|e }}<br>
-        {% if ctx.office_whatsapp_display %}WhatsApp: {{ ctx.office_whatsapp_display|e }} · {% endif %}Proposta {{ ctx.proposal_number|e }}
+        {{ ctx.architect_name| e }} · {{ ctx.architect_role| e }}<br>
+        {% if ctx.office_whatsapp_display %}WhatsApp: {{ ctx.office_whatsapp_display| e }} · {% endif %}Proposta {{ ctx.proposal_number| e }}
       </div>
     </div>
     <div class="asa-cta-brand">
