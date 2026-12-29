@@ -7,6 +7,17 @@ from frappe.utils import flt, formatdate, getdate, nowdate, today
 from andressa_studio.domain import payment_state, reminder_due
 
 
+def _format_brl(value):
+    amount = float(value or 0)
+    formatted = f"{amount:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {formatted}"
+
+
+def _require_write(doc):
+    if not frappe.has_permission("Contrato Andressa", "write", doc):
+        frappe.throw(_("Você não tem permissão para esta ação."), frappe.PermissionError)
+
+
 def _invoice_paid(invoice_name):
     if not invoice_name:
         return 0.0, 0.0
@@ -14,7 +25,7 @@ def _invoice_paid(invoice_name):
     return flt(invoice.grand_total), flt(invoice.outstanding_amount)
 
 
-def _sync_contract(contract_name):
+def _sync_contract(contract_name, persist=True):
     doc = frappe.get_doc("Contrato Andressa", contract_name)
     expected = flt(doc.entry_amount)
     if doc.entry_invoice:
@@ -28,23 +39,26 @@ def _sync_contract(contract_name):
         status = "Entrada quitada"
     elif doc.signed_on and state["balance"] > 0:
         status = "Aguardando entrada"
-    frappe.db.set_value("Contrato Andressa", doc.name, {
-        "entry_received": float(state["received"]),
-        "entry_balance": float(state["balance"]),
-        "status": status,
-    }, update_modified=False)
-    entry = next((row for row in doc.installments if row.is_entry), None)
-    if entry:
-        frappe.db.set_value("Parcela Contrato", entry.name, "status", state["status"], update_modified=False)
+    if persist:
+        frappe.db.set_value("Contrato Andressa", doc.name, {
+            "entry_received": float(state["received"]),
+            "entry_balance": float(state["balance"]),
+            "status": status,
+        }, update_modified=False)
+        entry = next((row for row in doc.installments if row.is_entry), None)
+        if entry:
+            frappe.db.set_value("Parcela Contrato", entry.name, "status", state["status"], update_modified=False)
     return state
 
 
-@frappe.whitelist()
-def receipt_context(contract):
+@frappe.whitelist(methods=["GET", "POST"])
+def receipt_context(contract: str):
     doc = frappe.get_doc("Contrato Andressa", contract)
+    if not frappe.has_permission("Contrato Andressa", "read", doc):
+        frappe.throw(_("Você não tem permissão para esta ação."), frappe.PermissionError)
     if not doc.signed_on or not doc.entry_invoice:
         frappe.throw(_("Registre a assinatura antes do recebimento."))
-    state = _sync_contract(doc.name)
+    state = _sync_contract(doc.name, persist=False)
     modes = frappe.get_all("Mode of Payment", filters={"enabled": 1}, pluck="name")
     return {
         **{key: float(value) if key != "status" else value for key, value in state.items()},
@@ -54,11 +68,12 @@ def receipt_context(contract):
     }
 
 
-@frappe.whitelist()
-def register_receipt(contract, amount, posting_date=None, mode_of_payment="PIX", reference_no=None):
+@frappe.whitelist(methods=["POST"])
+def register_receipt(contract: str, amount: float, posting_date: str | None = None, mode_of_payment: str = "PIX", reference_no: str | None = None):
     from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
     doc = frappe.get_doc("Contrato Andressa", contract)
+    _require_write(doc)
     if not doc.signed_on or not doc.entry_invoice:
         frappe.throw(_("Registre a assinatura antes do recebimento."))
     state = _sync_contract(doc.name)
@@ -83,12 +98,11 @@ def register_receipt(contract, amount, posting_date=None, mode_of_payment="PIX",
             row.allocated_amount = amount
     payment.insert(ignore_permissions=True)
     payment.submit()
-    frappe.db.commit()
     state = _sync_contract(doc.name)
     return {"payment_entry": payment.name, **{key: float(value) if key != "status" else value for key, value in state.items()}}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 def receivables():
     contracts = frappe.get_all(
         "Contrato Andressa",
@@ -98,7 +112,7 @@ def receivables():
     )
     result = []
     for contract in contracts:
-        entry_state = _sync_contract(contract.name)
+        entry_state = _sync_contract(contract.name, persist=False)
         doc = frappe.get_doc("Contrato Andressa", contract.name)
         phone = ''.join(ch for ch in (doc.whatsapp or '') if ch.isdigit())
         if phone and not phone.startswith('55'):
@@ -120,7 +134,7 @@ def receivables():
             ) and status != "Quitada"
             message = quote(
                 f"Olá, {doc.client_name}. Lembrete: {term.description.lower()} do contrato {doc.name} "
-                f"vence em {formatdate(term.due_date)}. Valor: {frappe.utils.fmt_money(term.amount)}."
+                f"vence em {formatdate(term.due_date)}. Valor: {_format_brl(term.amount)}."
             )
             result.append({
                 "contract": doc.name,
@@ -140,9 +154,10 @@ def receivables():
     return sorted(result, key=lambda row: (str(row["due_date"] or "9999-12-31"), row["contract"], row["installment_number"]))
 
 
-@frappe.whitelist()
-def create_project(contract):
+@frappe.whitelist(methods=["POST"])
+def create_project(contract: str):
     doc = frappe.get_doc("Contrato Andressa", contract)
+    _require_write(doc)
     state = _sync_contract(doc.name)
     if not doc.signed_on:
         frappe.throw(_("O contrato precisa estar assinado."))

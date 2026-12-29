@@ -15,7 +15,7 @@ def _days_since(value):
     return (getdate(today()) - getdate(value)).days
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 def daily_panel():
     rows = receivables()
     today_date = getdate(today())
@@ -35,7 +35,7 @@ def daily_panel():
     # Não há campo de data de envio no DocType, então os dias desde o envio usam
     # a última modificação como aproximação (o envio salva o documento).
     pending_proposals = []
-    for proposal in frappe.get_all(
+    for proposal in frappe.get_list(
         "Proposta Andressa",
         filters={"status": "Enviada"},
         fields=["name", "contact", "total_amount", "modified", "proposal_date"],
@@ -55,7 +55,7 @@ def daily_panel():
         filters={"status": "Open"},
         fields=["name", "project_name", "customer", "percent_complete"],
         order_by="modified desc",
-        limit=6,
+        limit_page_length=6,
     )
 
     # Contatos pendentes: o DocType Contato Andressa não tem campo de data de
@@ -64,12 +64,12 @@ def daily_panel():
     # dias exibidos são desde a última modificação (aproximação, não a data
     # real do último contato).
     stale_contacts = []
-    for contact in frappe.get_all(
+    for contact in frappe.get_list(
         "Contato Andressa",
         filters={"status": ["in", ["Novo", "Em conversa"]]},
         fields=["name", "contact_name", "status", "whatsapp", "modified"],
         order_by="modified asc",
-        limit=20,
+        limit_page_length=20,
     ):
         stale_contacts.append({
             "name": contact.name,
@@ -93,7 +93,7 @@ def daily_panel():
     }
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 def home():
     user = frappe.session.user
     payment_rows = receivables()
@@ -110,13 +110,13 @@ def home():
             "payables": frappe.db.count("Conta a Pagar Andressa", {"status": "Pendente"}),
             "content": frappe.db.count("Banco de Conteudo", {"status": "Disponível"}),
         },
-        "projects": frappe.get_all("Project", filters={"status": "Open"}, fields=["name", "project_name", "customer", "percent_complete"], order_by="modified desc", limit=6),
-        "tasks": frappe.get_all("Task", filters={"status": ["not in", ["Completed", "Cancelled"]]}, fields=["name", "subject", "exp_end_date", "status"], order_by="exp_end_date asc", limit=6),
+        "projects": frappe.get_all("Project", filters={"status": "Open"}, fields=["name", "project_name", "customer", "percent_complete"], order_by="modified desc", limit_page_length=6),
+        "tasks": frappe.get_all("Task", filters={"status": ["not in", ["Completed", "Cancelled"]]}, fields=["name", "subject", "exp_end_date", "status"], order_by="exp_end_date asc", limit_page_length=6),
         "events_today": frappe.db.count("Event", {"starts_on": ["between", [today() + " 00:00:00", today() + " 23:59:59"]]}),
         "payment_reminders": reminders[:6],
     }
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 def clients():
-    return frappe.get_all("Customer", fields=["name", "customer_name", "customer_type", "territory", "modified"], order_by="modified desc", limit=200)
+    return frappe.get_all("Customer", fields=["name", "customer_name", "customer_type", "territory", "modified"], order_by="modified desc", limit_page_length=200)
