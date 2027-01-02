@@ -4,7 +4,7 @@ app_publisher = "Andressa Souza Arquiteta"
 app_description = "Operação simples e rastreável para escritório de arquitetura"
 app_email = "contato@local"
 app_license = "Proprietary"
-app_version = "1.2.9"
+app_version = "1.2.10"
 
 app_include_css = ["/assets/andressa_studio/css/andressa.css"]
 app_include_js = ["/assets/andressa_studio/js/andressa_app.js"]
@@ -31,5 +31,6 @@ website_route_rules = [
 jinja = {
     "methods": [
         "andressa_studio.proposal_print.build_proposal_context",
+        "andressa_studio.contract_print.build_contract_context",
     ]
 }

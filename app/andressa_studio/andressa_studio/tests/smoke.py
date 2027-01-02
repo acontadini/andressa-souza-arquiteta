@@ -25,7 +25,7 @@ def run():
         frappe.throw("Falha no smoke test:\n" + "\n".join(failures))
     return {
         "status": "ok",
-        "version": "1.2.9",
+        "version": "1.2.10",
         "doctypes": len(required_doctypes),
         "pages": len(required_pages),
         "business_records": {

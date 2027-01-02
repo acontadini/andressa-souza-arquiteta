@@ -15,7 +15,12 @@ from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa
     DEFAULT_COMMERCIAL_TERMS,
     missing_final_requirements,
 )
-from andressa_studio.domain import split_installments
+from andressa_studio.domain import (
+    acceptance_code,
+    is_public_site_url,
+    split_installments,
+    whatsapp_acceptance_message,
+)
 
 OFFICE_WHATSAPP = "5527999487218"
 PROPOSAL_IMAGE_DIR = ("public", "images", "proposal")
@@ -123,13 +128,28 @@ def build_proposal_context(doc):
 
     public_site_url = (frappe.conf.get("public_site_url") or get_url()).rstrip("/")
     token = doc.get("acceptance_token") or ""
-    acceptance_url = f"{public_site_url}/aceite-proposta?token={quote(token)}" if token else ""
+    # O aceite online só entra no PDF com URL pública de verdade: a instalação
+    # local configura localhost, que no celular do cliente não abre nada.
+    acceptance_url = (
+        f"{public_site_url}/aceite-proposta?token={quote(token)}"
+        if token and is_public_site_url(public_site_url)
+        else ""
+    )
+    code = acceptance_code(token)
 
     wa_message = (
         f"Olá, Andressa! Analisei a proposta {doc.get('name') or ''} "
         f"para {client_name} ({project_title}). Gostaria de alinhar os próximos passos."
     )
     whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote(wa_message)}" if whatsapp_number else ""
+    accept_message = whatsapp_acceptance_message(
+        doc.get("name") or "",
+        format_brl(total_amount) if total_amount > 0 else "a definir",
+        code,
+    )
+    whatsapp_accept_url = (
+        f"https://wa.me/{whatsapp_number}?text={quote(accept_message)}" if whatsapp_number else ""
+    )
 
     return {
         "brand_name": "Andressa Souza Arquiteta",
@@ -137,6 +157,8 @@ def build_proposal_context(doc):
         "architect_role": "Arquiteta e Urbanista",
         "office_whatsapp_display": format_whatsapp_display(whatsapp_number),
         "whatsapp_url": whatsapp_url,
+        "whatsapp_accept_url": whatsapp_accept_url,
+        "acceptance_code": code,
         "acceptance_url": acceptance_url,
         "proposal_number": doc.get("name") or "Rascunho",
         "status": doc.get("status") or "Rascunho",

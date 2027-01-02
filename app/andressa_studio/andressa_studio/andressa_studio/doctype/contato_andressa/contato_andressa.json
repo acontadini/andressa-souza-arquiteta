@@ -16,7 +16,16 @@
     "desired_service",
     "origem_e_observacões",
     "source",
-    "notes"
+    "notes",
+    "dados_para_contrato",
+    "cpf",
+    "address_line",
+    "address_number",
+    "address_complement",
+    "contract_col",
+    "district",
+    "state",
+    "postal_code"
   ],
   "fields": [
     {
@@ -83,6 +92,50 @@
       "fieldname": "notes",
       "fieldtype": "Small Text",
       "label": "Observações"
+    },
+    {
+      "fieldname": "dados_para_contrato",
+      "fieldtype": "Section Break",
+      "label": "Dados para o contrato"
+    },
+    {
+      "fieldname": "cpf",
+      "fieldtype": "Data",
+      "label": "CPF"
+    },
+    {
+      "fieldname": "address_line",
+      "fieldtype": "Data",
+      "label": "Endereço"
+    },
+    {
+      "fieldname": "address_number",
+      "fieldtype": "Data",
+      "label": "Número"
+    },
+    {
+      "fieldname": "address_complement",
+      "fieldtype": "Data",
+      "label": "Complemento"
+    },
+    {
+      "fieldname": "contract_col",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "district",
+      "fieldtype": "Data",
+      "label": "Bairro"
+    },
+    {
+      "fieldname": "state",
+      "fieldtype": "Data",
+      "label": "UF"
+    },
+    {
+      "fieldname": "postal_code",
+      "fieldtype": "Data",
+      "label": "CEP"
     }
   ],
   "index_web_pages_for_search": 0,

@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
+import ipaddress
+import re
+from urllib.parse import urlparse
 
 MONEY = Decimal("0.01")
 DEFAULT_REMINDER_DAYS = 3
@@ -104,3 +107,45 @@ def validate_payment_schedule(total, rows):
     if abs(payment_schedule_total(rows) - money(total)) > MONEY:
         errors.append("A soma das parcelas deve corresponder ao valor total.")
     return errors
+
+
+def is_public_site_url(url):
+    """True only for a URL a client can open from their own phone.
+
+    The local install configures public_site_url as http://localhost:8091,
+    which points at the client's own device and must never reach a PDF.
+    """
+    try:
+        parsed = urlparse(str(url or "").strip())
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower()
+    if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        return False
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return "." in host
+    return not (
+        address.is_private
+        or address.is_loopback
+        or address.is_link_local
+        or address.is_reserved
+        or address.is_unspecified
+    )
+
+
+def acceptance_code(token):
+    """Short human-checkable code derived from the proposal token."""
+    cleaned = re.sub(r"[^A-Za-z0-9]", "", str(token or ""))
+    return cleaned[:6].upper()
+
+
+def whatsapp_acceptance_message(proposal_name, total_formatted, code):
+    return (
+        f"Olá, Andressa! Aceito a proposta {proposal_name}, "
+        f"no valor de {total_formatted}, conforme o PDF recebido. "
+        f"Código de conferência: {code}."
+    )

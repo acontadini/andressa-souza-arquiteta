@@ -1,0 +1,177 @@
+{% set ctx = build_contract_context(doc) %}
+<style>
+  .print-format { margin: 0; padding: 0; page-size: A4; orientation: Portrait; }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ffffff; color: #171717; font-family: Arial, Helvetica, sans-serif; }
+  .asa-cover { width: 100%; height: 252mm; background: #111111; color: #ffffff; page-break-after: always; position: relative; overflow: hidden; }
+  .asa-cover-band { position: absolute; left: 0; top: 0; width: 52mm; height: 252mm; background: #e8e8e8; border-right: 1px solid #c6c6c6; text-align: center; padding: 30mm 10mm; }
+  .asa-cover-band img { max-width: 38mm; max-height: 90mm; }
+  .asa-cover-band .brand { font-family: Georgia, "Times New Roman", serif; font-size: 15pt; color: #111111; margin-top: 8mm; }
+  .asa-cover-band .role { font-size: 7.5pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; margin-top: 2mm; line-height: 1.7; }
+  .asa-cover-copy { position: absolute; left: 52mm; right: 0; top: 0; height: 252mm; padding: 30mm 16mm 18mm; }
+  .asa-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 1.6pt; text-transform: uppercase; color: #b8b8b8; margin-bottom: 6mm; }
+  .asa-cover-copy h1 { font-family: Georgia, "Times New Roman", serif; font-size: 30pt; line-height: 1.15; font-weight: 400; margin: 0 0 7mm; color: #ffffff; }
+  .asa-cover-client { font-size: 12pt; color: #cccccc; margin-bottom: 4mm; }
+  .asa-cover-project { font-size: 10.5pt; color: #e4e4e4; line-height: 1.6; }
+  .asa-cover-meta { position: absolute; left: 16mm; right: 16mm; bottom: 14mm; border-top: 1px solid #363636; padding-top: 5mm; font-size: 9pt; line-height: 1.9; color: #cccccc; }
+  .asa-cover-meta b { color: #ffffff; }
+  .asa-contract { font-size: 10.5pt; line-height: 1.58; padding: 4mm 2mm 6mm; background: #ffffff; }
+  .asa-topbar { display: table; width: 100%; border-bottom: 2px solid #111111; padding-bottom: 4mm; margin-bottom: 8mm; }
+  .asa-topbar .brand { display: table-cell; font-family: Georgia, "Times New Roman", serif; font-size: 14pt; }
+  .asa-topbar .meta { display: table-cell; text-align: right; font-size: 8pt; letter-spacing: 1pt; text-transform: uppercase; color: #666666; vertical-align: middle; }
+  .asa-parties { display: table; width: 100%; border-spacing: 4mm 0; margin: 0 -4mm 6mm; }
+  .asa-party { display: table-cell; width: 50%; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 5mm 6mm; vertical-align: top; }
+  .asa-party .label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.2pt; text-transform: uppercase; color: #666666; margin-bottom: 2mm; }
+  .asa-party .name { font-family: Georgia, "Times New Roman", serif; font-size: 12.5pt; margin-bottom: 1.5mm; }
+  .asa-party .detail { font-size: 9pt; color: #555555; line-height: 1.55; }
+  .asa-contract h2 { font-family: Georgia, "Times New Roman", serif; font-size: 13pt; font-weight: 400; text-transform: uppercase; letter-spacing: .5pt; margin: 9mm 0 3.5mm; background: #111111; color: #ffffff; padding: 3mm 4.5mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.18); page-break-after: avoid; }
+  .asa-contract p { margin: 0 0 3mm; text-align: justify; }
+  .asa-contract ul { margin: 0 0 3mm; padding-left: 6mm; }
+  .asa-contract li { margin-bottom: 1.5mm; text-align: justify; }
+  .asa-value-card { background: #111111; color: #ffffff; box-shadow: 0 2mm 6mm rgba(0,0,0,.22); padding: 5mm 6mm; margin: 4mm 0 5mm; page-break-inside: avoid; }
+  .asa-value-card .label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.2pt; text-transform: uppercase; color: #b8b8b8; }
+  .asa-value-card .amount { font-family: Georgia, "Times New Roman", serif; font-size: 20pt; margin-top: 1mm; }
+  .asa-contract table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.10); }
+  .asa-contract th { background: #111111; color: #ffffff; font-size: 8pt; text-transform: uppercase; letter-spacing: .8pt; padding: 2.5mm 3mm; text-align: left; }
+  .asa-contract td { border-bottom: 1px solid #dddddd; padding: 2.5mm 3mm; text-align: left; background: #ffffff; }
+  .asa-signatures { margin-top: 10mm; page-break-inside: avoid; }
+  .asa-signatures .title { font-size: 8pt; font-weight: 700; letter-spacing: 1.4pt; text-transform: uppercase; color: #666666; margin-bottom: 4mm; }
+  .asa-sign-grid { display: table; width: 100%; border-spacing: 4mm 0; margin: 0 -4mm; }
+  .asa-esign { display: table-cell; width: 50%; background: #f4f4f4; border: 1px solid #d4d4d4; box-shadow: 0 2mm 5mm rgba(0,0,0,.12); padding: 6mm; vertical-align: top; }
+  .asa-esign .space { min-height: 22mm; }
+  .asa-esign .line { border-top: 1px solid #111111; padding-top: 2.5mm; margin-bottom: 4mm; }
+  .asa-esign .who { font-family: Georgia, "Times New Roman", serif; font-size: 12pt; margin-bottom: 1mm; }
+  .asa-esign .detail { color: #555555; font-size: 8.5pt; line-height: 1.6; }
+  .asa-esign .fields { font-size: 8.5pt; color: #555555; line-height: 2; }
+  .asa-esign .fields .blank { border-bottom: 1px solid #bbbbbb; display: inline-block; width: 58%; }
+  .asa-footer { margin-top: 10mm; border-top: 1px solid #dcdcdc; padding-top: 3mm; font-size: 7.5pt; letter-spacing: .5pt; color: #6e6e6e; display: table; width: 100%; }
+  .asa-footer span { display: table-cell; }
+  .asa-footer span:last-child { text-align: right; }
+</style>
+<div class="asa-cover">
+  <div class="asa-cover-band">
+    {% if ctx.logo %}<img src="{{ ctx.logo }}">{% endif %}
+    <div class="brand">Andressa Souza</div>
+    <div class="role">Arquiteta e Urbanista{% if ctx.office_cau %}<br>CAU {{ ctx.office_cau | e }}{% endif %}</div>
+  </div>
+  <div class="asa-cover-copy">
+    <div class="asa-eyebrow">Contrato</div>
+    <h1>Prestação de Serviços de Arquitetura</h1>
+    <div class="asa-cover-client">{{ ctx.client_name | e }}</div>
+    {% if ctx.project_title or ctx.project_type %}<div class="asa-cover-project">{{ (ctx.project_title or ctx.project_type) | e }}{% if ctx.project_location %} · {{ ctx.project_location | e }}{% endif %}</div>{% endif %}
+    <div class="asa-cover-meta">
+      Contrato <b>{{ ctx.contract_number | e }}</b><br>
+      {% if ctx.proposal_number %}Proposta aprovada <b>{{ ctx.proposal_number | e }}</b>{% if ctx.acceptance_code %} · código de conferência <b>{{ ctx.acceptance_code | e }}</b>{% endif %}<br>{% endif %}
+      Valor total <b>{{ ctx.total_amount | e }}</b>
+    </div>
+  </div>
+</div>
+<div class="asa-contract">
+  <div class="asa-topbar">
+    <div class="brand">Andressa Souza</div>
+    <div class="meta">Contrato {{ ctx.contract_number | e }}</div>
+  </div>
+
+  <div class="asa-parties">
+    <div class="asa-party">
+      <div class="label">Contratante</div>
+      <div class="name">{{ ctx.client_name | e }}</div>
+      <div class="detail">{% if ctx.client_cpf %}CPF {{ ctx.client_cpf | e }}<br>{% endif %}{{ ctx.client_address | e }}</div>
+    </div>
+    <div class="asa-party">
+      <div class="label">Contratada</div>
+      <div class="name">{{ ctx.office_legal_name | e }}</div>
+      <div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %}{% if ctx.office_document %}<br>CPF/CNPJ {{ ctx.office_document | e }}{% endif %}{% if ctx.office_address %}<br>{{ ctx.office_address | e }}{% endif %}</div>
+    </div>
+  </div>
+
+  <p><b>{{ ctx.client_name | e }}</b>{% if ctx.client_cpf %}, pessoa física inscrita no CPF sob o nº {{ ctx.client_cpf | e }}{% endif %}{% if ctx.client_address %}, residente em {{ ctx.client_address | e }}{% endif %}, doravante <b>CONTRATANTE</b>, firma o presente contrato de prestação de serviços com <b>{{ ctx.office_legal_name | e }}</b>, Arquiteta e Urbanista{% if ctx.office_cau %}, CAU nº {{ ctx.office_cau | e }}{% endif %}{% if ctx.office_document %}, inscrita no CPF/CNPJ sob o nº {{ ctx.office_document | e }}{% endif %}{% if ctx.office_address %}, com escritório em {{ ctx.office_address | e }}{% endif %}, doravante <b>CONTRATADA</b>, nos termos que seguem.</p>
+  {% if ctx.accepted_at %}<p>Este contrato decorre da proposta {{ ctx.proposal_number | e }}, aceita pelo CONTRATANTE em {{ ctx.accepted_at | e }}{% if ctx.acceptance_code %} (código de conferência {{ ctx.acceptance_code | e }}){% endif %}, cujo PDF aprovado fica anexado à proposta no sistema da CONTRATADA e integra este instrumento para todos os fins.</p>{% endif %}
+
+  <h2>Cláusula Primeira – Do Objeto</h2>
+  <p>O presente contrato tem por objeto a prestação de serviços de arquitetura para <b>{{ (ctx.project_title or ctx.project_type or "o projeto descrito na proposta aprovada") | e }}</b>{% if ctx.project_type and ctx.project_title %} ({{ ctx.project_type | e }}){% endif %}{% if ctx.project_location %}, localizado em {{ ctx.project_location | e }}{% endif %}.</p>
+  {% if ctx.project_summary %}<p>{{ ctx.project_summary | e }}</p>{% endif %}
+
+  <h2>Cláusula Segunda – Dos Serviços e Entregáveis</h2>
+  <p>O projeto será desenvolvido nas etapas de entrevista e levantamento, estudo preliminar/anteprojeto, perspectivas 3D e projeto executivo, conforme o escopo contratado, e entregue na forma de documentação digital.</p>
+  {% if ctx.scope %}
+  <p>Estão incluídos neste contrato os seguintes serviços, conforme a proposta aprovada:</p>
+  <ul>
+    {% for item in ctx.scope %}<li><b>{{ item.item_name | e }}</b>{% if item.description %} — {{ item.description | e }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if ctx.delivery_terms %}<p>Forma de entrega: {{ ctx.delivery_terms | e }}</p>{% endif %}
+
+  <h2>Cláusula Terceira – Dos Prazos</h2>
+  <ul>
+    {% if ctx.preliminary_deadline %}<li>Estudo preliminar/anteprojeto: {{ ctx.preliminary_deadline | e }}.</li>{% endif %}
+    <li>Revisões de cada etapa: até 07 (sete) dias úteis após o envio das modificações pelo CONTRATANTE.</li>
+    {% if ctx.execution_deadline %}<li>Projeto executivo: {{ ctx.execution_deadline | e }}, após a aprovação do estudo pelo CONTRATANTE.</li>{% endif %}
+  </ul>
+  <p>Os prazos acima constituem o mínimo necessário para o desenvolvimento técnico dos serviços, podendo ser dilatados por evento fortuito, força maior ou outro acontecimento que independa da vontade da CONTRATADA. Não serão contados os dias em que o projeto ficar retido pelo CONTRATANTE para apreciação, nem os dias em que a execução for impedida ou dificultada pelo CONTRATANTE, que serão acrescidos ao prazo.</p>
+  <p>O início dos serviços fica condicionado à assinatura deste contrato e à quitação integral da entrada prevista na cláusula seguinte.</p>
+
+  <h2>Cláusula Quarta – Dos Honorários</h2>
+  <p>Pela elaboração dos serviços ora contratados, o valor total é de <b>{{ ctx.total_amount | e }}</b>, a ser pago da seguinte forma:</p>
+  <div class="asa-value-card"><div class="label">Valor total do contrato</div><div class="amount">{{ ctx.total_amount | e }}</div></div>
+  <table>
+    <tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>
+    {% for row in ctx.installments %}<tr><td>{{ row.description | e }}</td><td>{{ row.due_date | e }}</td><td>{{ row.amount | e }}</td></tr>{% endfor %}
+  </table>
+  <p>Os pagamentos efetuados após o vencimento sofrerão multa de {{ "%g"|format(ctx.late_fee_percent) | e }}% sobre o valor da parcela em atraso.</p>
+  <p>Estão inclusas {{ ctx.included_revisions | e }} revisões por etapa, sem custo adicional. Revisões além das inclusas, ou solicitadas após a aprovação da respectiva etapa, serão cobradas a {{ ctx.extra_revision_amount | e }} por revisão adicional.</p>
+  <p>Estão inclusas até {{ ctx.included_weekly_visits | e }} visitas técnicas semanais durante a execução; visitas adicionais solicitadas pelo CONTRATANTE serão remuneradas a {{ ctx.extra_visit_amount | e }} cada, pagas na sua efetivação.</p>
+
+  <h2>Cláusula Quinta – Do Que Não Está Incluído</h2>
+  {% if ctx.not_included_lines %}
+  <ul>
+    {% for line in ctx.not_included_lines %}<li>{{ line | e }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p>Também não constam do preço: projetos complementares que se façam necessários (estrutural, elétrico, hidrossanitário, prevenção e combate a incêndio, estudos de impacto e licenças ambientais), registro e taxas junto à Prefeitura e demais órgãos, emolumentos, impostos e custos de viagens e estadias fora do município do projeto. Itens fora do escopo contratado serão objeto de aditivo, com valor e prazo próprios, aprovados previamente pelo CONTRATANTE.</p>
+
+  <h2>Cláusula Sexta – Das Condições Gerais</h2>
+  <p>A responsabilidade da CONTRATADA não se estende à contratação de serviços e profissionais necessários à execução da obra, nem aos pagamentos de materiais, serviços ou encargos relativos à contratação de executores.</p>
+  <p>A CONTRATADA não se responsabiliza por alterações realizadas durante a obra em desacordo com o projeto, nem por alterações solicitadas pelo CONTRATANTE em desacordo com a legislação em vigor.</p>
+  <p>As medidas e informações fornecidas pelo CONTRATANTE são de sua exclusiva responsabilidade, respondendo por eventuais divergências em relação às medidas reais do local.</p>
+  <p>Este contrato não cria qualquer vínculo empregatício entre as partes.</p>
+  <p>A cada etapa entregue, o CONTRATANTE deverá analisar os desenhos e autorizar o início da etapa seguinte; o avanço sem manifestação expressa após o prazo de análise combinado será considerado aprovação da etapa.</p>
+  <p>Após a conclusão, será fornecido ao CONTRATANTE o arquivo digital do projeto, para reprodução dos desenhos a seu critério. Os direitos autorais do projeto pertencem à CONTRATADA, nos termos da Lei nº 9.610/1998 e da legislação profissional aplicável; a reutilização do projeto em outro local ou por terceiros depende de autorização expressa.</p>
+  <p>As taxas de aprovação e licenciamento junto à Prefeitura e demais órgãos, bem como as taxas de RRT junto ao CAU, serão custeadas pelo CONTRATANTE. Cópias impressas para aprovação nos órgãos reguladores também serão custeadas pelo CONTRATANTE, mediante apresentação dos recibos.</p>
+  <p>Os dados pessoais trocados em razão deste contrato serão utilizados apenas para a sua execução, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+
+  <h2>Cláusula Sétima – Da Rescisão e Extinção</h2>
+  <p>O CONTRATANTE poderá interromper os trabalhos a qualquer momento, assegurado à CONTRATADA o término da etapa em andamento e a sua consequente remuneração.</p>
+  <p>Este contrato se extinguirá: pela entrega do objeto e pagamento dos valores correspondentes; por rescisão unilateral do CONTRATANTE por justa causa, com o pagamento do que já foi realizado; por rescisão unilateral do CONTRATANTE sem justa causa, com o pagamento de {{ "%g"|format(ctx.termination_percent) | e }}% do valor total previsto na Cláusula Quarta; por infração de qualquer cláusula deste contrato; por insolvência, falência ou recuperação de qualquer das partes; ou amigavelmente, por distrato.</p>
+
+  <h2>Cláusula Oitava – Da Vigência e Disposições Finais</h2>
+  <p>A vigência deste contrato vai da sua assinatura até a entrega da última etapa e o pagamento do valor correspondente, pelo prazo máximo de {{ ctx.validity_months | e }} meses contados da assinatura, salvo prorrogação expressa e formalmente acordada entre as partes.</p>
+  <p>A tolerância de qualquer das partes quanto ao descumprimento de obrigações não importa em novação, podendo exigir a fiel execução do contrato a qualquer tempo. Este contrato obriga os sucessores das partes, a qualquer título.</p>
+  <p>As partes reconhecem a validade da assinatura eletrônica deste instrumento, nos termos da Medida Provisória nº 2.200-2/2001 e da Lei nº 14.063/2020.</p>
+  <p>Fica eleito o foro da comarca de {{ ctx.forum | e }} para dirimir quaisquer controvérsias decorrentes deste contrato, com renúncia a qualquer outro, por mais privilegiado que seja.</p>
+  <p>E, por estarem justas e acordadas, as partes firmam o presente contrato em duas vias de igual teor e forma.</p>
+
+  <p style="margin-top: 28px;">{{ ctx.signature_place_date | e }}</p>
+
+  <div class="asa-signatures">
+    <div class="title">Assinatura das partes</div>
+    <div class="asa-sign-grid">
+      <div class="asa-esign">
+        <div class="space"></div><div class="line"><div class="who">{{ ctx.office_legal_name | e }}</div><div class="detail">Arquiteta e Urbanista{% if ctx.office_cau %} · CAU {{ ctx.office_cau | e }}{% endif %} · CONTRATADA</div></div>
+        <div class="fields">
+          Data: <span class="blank">&nbsp;</span><br>
+          Se assinado digitalmente, plataforma / código de verificação: <span class="blank">&nbsp;</span>
+        </div>
+      </div>
+      <div class="asa-esign">
+        <div class="space"></div><div class="line"><div class="who">{{ ctx.client_name | e }}</div><div class="detail">{% if ctx.client_cpf %}CPF nº {{ ctx.client_cpf | e }} · {% endif %}CONTRATANTE</div></div>
+        <div class="fields">
+          Data: <span class="blank">&nbsp;</span><br>
+          Se assinado digitalmente, plataforma / código de verificação: <span class="blank">&nbsp;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="asa-footer"><span>Andressa Souza · Arquiteta e Urbanista</span><span>Contrato {{ ctx.contract_number | e }}</span></div>
+</div>

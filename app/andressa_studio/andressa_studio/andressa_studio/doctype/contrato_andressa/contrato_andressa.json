@@ -80,8 +80,7 @@
     {
       "fieldname": "cpf",
       "fieldtype": "Data",
-      "label": "CPF",
-      "reqd": 1
+      "label": "CPF"
     },
     {
       "fieldname": "whatsapp",
@@ -98,14 +97,12 @@
     {
       "fieldname": "address_line",
       "fieldtype": "Data",
-      "label": "Endereço",
-      "reqd": 1
+      "label": "Endereço"
     },
     {
       "fieldname": "address_number",
       "fieldtype": "Data",
-      "label": "Número",
-      "reqd": 1
+      "label": "Número"
     },
     {
       "fieldname": "address_complement",
@@ -120,8 +117,7 @@
     {
       "fieldname": "city",
       "fieldtype": "Data",
-      "label": "Cidade",
-      "reqd": 1
+      "label": "Cidade"
     },
     {
       "fieldname": "state",

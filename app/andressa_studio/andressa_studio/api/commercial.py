@@ -3,19 +3,46 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, formatdate, get_url, now_datetime, today
+from frappe.utils import add_days, cint, formatdate, get_url, getdate, now_datetime, today
 
 from andressa_studio.andressa_studio.doctype.proposta_andressa.proposta_andressa import (
     missing_final_requirements,
 )
+from andressa_studio.andressa_studio.doctype.contrato_andressa.contrato_andressa import (
+    missing_contract_data,
+)
+from andressa_studio.domain import acceptance_code, is_public_site_url
+
+
+def _format_brl(value):
+    amount = float(value or 0)
+    formatted = f"{amount:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {formatted}"
 
 
 def _contact(docname):
     return frappe.get_doc("Contato Andressa", docname)
 
 
-@frappe.whitelist()
-def create_proposal(contact):
+def _require(doctype, ptype, doc=None):
+    if not frappe.has_permission(doctype, ptype, doc):
+        frappe.throw(_("Você não tem permissão para esta ação."), frappe.PermissionError)
+
+
+def _proposal_by_token(token):
+    # O token precisa ser texto: um filtro estruturado (lista/dict) casaria
+    # com outra proposta e abriria o aceite público para qualquer um.
+    if not isinstance(token, str) or not token.strip():
+        frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
+    name = frappe.db.get_value("Proposta Andressa", {"acceptance_token": token}, "name")
+    if not name:
+        frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
+    return name
+
+
+@frappe.whitelist(methods=["POST"])
+def create_proposal(contact: str):
+    _require("Proposta Andressa", "create")
     frappe.db.sql(
         'SELECT name FROM `tabContato Andressa` WHERE name = %s FOR UPDATE',
         contact,
@@ -45,9 +72,64 @@ def create_proposal(contact):
     return {"name": proposal.name, "reused": False}
 
 
-@frappe.whitelist()
-def mark_proposal_sent(proposal):
+def _sent_pdf_filename(doc):
+    return f"Proposta-{doc.name}.pdf"
+
+
+def _existing_sent_pdf(doc):
+    return frappe.db.get_value(
+        "File",
+        {
+            "attached_to_doctype": "Proposta Andressa",
+            "attached_to_name": doc.name,
+            "file_name": _sent_pdf_filename(doc),
+        },
+        ["name", "file_url"],
+        as_dict=True,
+    )
+
+
+def _attach_sent_pdf(doc):
+    """Gera o PDF final uma única vez e anexa à proposta.
+
+    É o documento que o cliente recebeu e aprovou: fica guardado na proposta
+    para resgate fácil, sem depender de regenerar depois.
+    """
+    existing = _existing_sent_pdf(doc)
+    if existing:
+        return existing
+    from frappe.utils.file_manager import save_file
+
+    content = frappe.get_print(
+        "Proposta Andressa",
+        doc.name,
+        "Proposta Andressa",
+        as_pdf=True,
+        pdf_generator="wkhtmltopdf",
+    )
+    saved = save_file(
+        _sent_pdf_filename(doc),
+        content,
+        "Proposta Andressa",
+        doc.name,
+        is_private=1,
+    )
+    return {"name": saved.name, "file_url": saved.file_url}
+
+
+@frappe.whitelist(methods=["POST"])
+def ensure_sent_pdf(proposal: str):
     doc = frappe.get_doc("Proposta Andressa", proposal)
+    _require("Proposta Andressa", "write", doc)
+    if doc.status == "Rascunho":
+        frappe.throw(_("O PDF final só é anexado depois que a proposta é enviada."))
+    return _attach_sent_pdf(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_proposal_sent(proposal: str):
+    doc = frappe.get_doc("Proposta Andressa", proposal)
+    _require("Proposta Andressa", "write", doc)
     if doc.status != "Rascunho":
         frappe.throw(_("Somente propostas em rascunho podem ser enviadas."))
     missing = missing_final_requirements(doc)
@@ -55,12 +137,34 @@ def mark_proposal_sent(proposal):
         frappe.throw(_("Complete a proposta antes de enviar: {0}.").format(", ".join(missing)))
     doc.status = "Enviada"
     doc.save()
+    _attach_sent_pdf(doc)
     return proposal_context(doc.name)
 
 
-@frappe.whitelist()
-def register_acceptance(proposal):
+@frappe.whitelist(methods=["POST"])
+def create_revision(proposal: str):
+    """Nova proposta em rascunho a partir de uma já enviada (que está congelada)."""
+    source = frappe.get_doc("Proposta Andressa", proposal)
+    _require("Proposta Andressa", "write", source)
+    if source.status == "Rascunho":
+        frappe.throw(_("A proposta ainda é rascunho e pode ser editada diretamente."))
+    revision = frappe.copy_doc(source)
+    revision.status = "Rascunho"
+    revision.accepted_at = None
+    revision.accepted_ip = None
+    revision.contract = None
+    revision.proposal_date = today()
+    revision.valid_until = add_days(today(), 15)
+    revision.entry_due_date = today()
+    revision.insert()
+    return {"name": revision.name}
+
+
+@frappe.whitelist(methods=["POST"])
+def register_acceptance(proposal: str):
     doc = frappe.get_doc("Proposta Andressa", proposal)
+    if frappe.session.user != "Guest":
+        _require("Proposta Andressa", "write", doc)
     if doc.status not in ("Enviada", "Aceita"):
         frappe.throw(_("A proposta precisa estar enviada antes do aceite."))
     if doc.status != "Aceita":
@@ -68,15 +172,21 @@ def register_acceptance(proposal):
         doc.accepted_at = now_datetime()
         doc.accepted_ip = frappe.local.request_ip
         doc.save(ignore_permissions=True)
+    try:
+        _attach_sent_pdf(doc)
+    except Exception:
+        # O aceite não pode travar por causa do anexo; o botão de baixar
+        # gera e anexa na primeira vez que for usado.
+        frappe.log_error(title="Falha ao anexar PDF aprovado", message=frappe.get_traceback())
     return {"name": doc.name, "accepted_at": doc.accepted_at}
 
 
-@frappe.whitelist(allow_guest=True)
-def public_proposal(token):
-    name = frappe.db.get_value("Proposta Andressa", {"acceptance_token": token}, "name")
-    if not name:
-        frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def public_proposal(token: str):
+    name = _proposal_by_token(token)
     doc = frappe.get_doc("Proposta Andressa", name)
+    if doc.status not in ("Enviada", "Aceita", "Contrato preparado"):
+        frappe.throw(_("Link de proposta indisponível."), frappe.PermissionError)
     contact = frappe.get_doc("Contato Andressa", doc.contact)
     schedule = [
         {
@@ -115,21 +225,31 @@ def public_proposal(token):
     }
 
 
-@frappe.whitelist(allow_guest=True)
-def accept_public_proposal(token):
-    name = frappe.db.get_value("Proposta Andressa", {"acceptance_token": token}, "name")
-    if not name:
-        frappe.throw(_("Link de proposta inválido."), frappe.PermissionError)
-    return register_acceptance(name)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def accept_public_proposal(token: str):
+    return register_acceptance(_proposal_by_token(token))
 
 
-@frappe.whitelist()
-def proposal_context(proposal):
+@frappe.whitelist(methods=["GET", "POST"])
+def proposal_context(proposal: str):
     doc = frappe.get_doc("Proposta Andressa", proposal)
+    _require("Proposta Andressa", "read", doc)
     contact = _contact(doc.contact)
     public_site_url = (frappe.conf.get("public_site_url") or get_url()).rstrip("/")
-    link = f"{public_site_url}/aceite-proposta?token={quote(doc.acceptance_token)}"
-    text = quote(f"Olá, {contact.contact_name}! Sua proposta {doc.name} está pronta. Veja o PDF e registre o aceite aqui: {link}")
+    code = acceptance_code(doc.acceptance_token)
+    # Sem URL pública (instalação local), nenhum link de aceite vai para o
+    # cliente: o aceite é pelo botão do PDF, que abre o WhatsApp.
+    link = (
+        f"{public_site_url}/aceite-proposta?token={quote(doc.acceptance_token or '')}"
+        if doc.acceptance_token and is_public_site_url(public_site_url)
+        else None
+    )
+    text = quote(
+        f"Olá, {contact.contact_name}! Segue a proposta {doc.name} "
+        f"({_format_brl(doc.total_amount)}), em PDF nesta conversa. "
+        f"Para aceitar, toque em \u201cAceitar pelo WhatsApp\u201d na última página do PDF "
+        f"ou responda ACEITO com o código de conferência {code}."
+    )
     phone = ''.join(ch for ch in (contact.whatsapp or '') if ch.isdigit())
     if phone and not phone.startswith('55'):
         phone = '55' + phone
@@ -137,6 +257,8 @@ def proposal_context(proposal):
     encoded_name = quote(doc.name)
     return {
         "acceptance_url": link,
+        "acceptance_code": code,
+        "sent_pdf_url": (_existing_sent_pdf(doc) or {}).get("file_url"),
         "whatsapp_url": f"https://wa.me/{phone}?text={text}" if phone else None,
         "print_url": f"/printview?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
         "pdf_url": f"/api/method/frappe.utils.print_format.download_pdf?doctype=Proposta%20Andressa&name={encoded_name}&format=Proposta%20Andressa",
@@ -146,9 +268,10 @@ def proposal_context(proposal):
     }
 
 
-@frappe.whitelist()
-def prepare_contract(proposal):
+@frappe.whitelist(methods=["POST"])
+def prepare_contract(proposal: str):
     source = frappe.get_doc("Proposta Andressa", proposal)
+    _require("Proposta Andressa", "write", source)
     if source.status != "Aceita":
         frappe.throw(_("Registre o aceite da proposta antes de preparar o contrato."))
     if source.contract:
@@ -166,9 +289,16 @@ def prepare_contract(proposal):
         "contact": contact.name,
         "status": "Rascunho",
         "client_name": contact.contact_name,
+        "cpf": contact.get("cpf"),
         "whatsapp": contact.whatsapp,
         "email": contact.email,
+        "address_line": contact.get("address_line"),
+        "address_number": contact.get("address_number"),
+        "address_complement": contact.get("address_complement"),
+        "district": contact.get("district"),
         "city": contact.city,
+        "state": contact.get("state"),
+        "postal_code": contact.get("postal_code"),
         "contract_date": today(),
         "total_amount": source.total_amount,
         "entry_amount": entry.amount,
@@ -189,9 +319,17 @@ def prepare_contract(proposal):
     return {"name": contract.name}
 
 
-@frappe.whitelist()
-def mark_contract_generated(contract):
+@frappe.whitelist(methods=["POST"])
+def mark_contract_generated(contract: str):
     doc = frappe.get_doc("Contrato Andressa", contract)
+    _require("Contrato Andressa", "write", doc)
+    missing = missing_contract_data(doc)
+    if missing:
+        frappe.throw(
+            "Complete os dados do cliente antes de gerar o contrato: "
+            + ", ".join(missing)
+            + "."
+        )
     if doc.status == "Rascunho":
         doc.status = "Gerado"
         doc.save()
@@ -234,9 +372,10 @@ def _ensure_entry_invoice(doc, customer):
     return invoice.name
 
 
-@frappe.whitelist()
-def mark_signed(contract, signed_contract_pdf, signed_on):
+@frappe.whitelist(methods=["POST"])
+def mark_signed(contract: str, signed_contract_pdf: str, signed_on: str):
     doc = frappe.get_doc("Contrato Andressa", contract)
+    _require("Contrato Andressa", "write", doc)
     if doc.signed_on:
         return {"name": doc.name, "customer": doc.customer, "invoice": doc.entry_invoice}
     if doc.status not in ("Gerado", "Enviado", "Aguardando assinatura"):
@@ -260,19 +399,20 @@ def mark_signed(contract, signed_contract_pdf, signed_on):
     return {"name": doc.name, "customer": customer, "invoice": invoice}
 
 
-@frappe.whitelist()
-def contract_context(contract):
+@frappe.whitelist(methods=["GET", "POST"])
+def contract_context(contract: str):
     doc = frappe.get_doc("Contrato Andressa", contract)
+    _require("Contrato Andressa", "read", doc)
     phone = ''.join(ch for ch in (doc.whatsapp or '') if ch.isdigit())
     if phone and not phone.startswith('55'):
         phone = '55' + phone
     terms = []
     for row in doc.installments:
         completed = bool(row.reminder_completed_on)
-        due = bool(row.due_date and not completed and frappe.utils.getdate(today()) <= frappe.utils.getdate(row.due_date) <= frappe.utils.add_days(today(), 3))
+        due = bool(row.due_date and not completed and getdate(today()) <= getdate(row.due_date) <= getdate(add_days(today(), 3)))
         message = quote(
             f"Olá, {doc.client_name}. Lembrete: {row.description.lower()} do contrato {doc.name} "
-            f"vence em {formatdate(row.due_date)}. Valor: {frappe.utils.fmt_money(row.amount)}."
+            f"vence em {formatdate(row.due_date)}. Valor: {_format_brl(row.amount)}."
         )
         terms.append({
             "name": row.name,
@@ -287,6 +427,7 @@ def contract_context(contract):
     due_term = next((row for row in terms if row["reminder_due"]), None)
     return {
         "status": doc.status,
+        "missing_fields": missing_contract_data(doc),
         "signed": bool(doc.signed_on),
         "due_date": entry.due_date if entry else None,
         "reminder_due": bool(due_term),
@@ -297,8 +438,9 @@ def contract_context(contract):
     }
 
 
-@frappe.whitelist()
-def complete_reminder(contract, installment=None):
+@frappe.whitelist(methods=["POST"])
+def complete_reminder(contract: str, installment: str | None = None):
+    _require("Contrato Andressa", "write", frappe.get_doc("Contrato Andressa", contract))
     if installment:
         row = frappe.get_doc("Parcela Contrato", installment)
         if row.parent != contract:

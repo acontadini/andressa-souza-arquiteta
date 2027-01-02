@@ -11,9 +11,36 @@ IMMUTABLE_AFTER_SIGNATURE = (
 )
 
 
+# Dados pessoais exigidos para gerar o contrato. No rascunho podem faltar:
+# o "Preparar contrato" cria o rascunho e a Andressa completa na tela.
+REQUIRED_BEFORE_GENERATED = {
+    "cpf": "CPF",
+    "address_line": "Endereço",
+    "address_number": "Número",
+    "city": "Cidade",
+}
+
+
+def missing_contract_data(doc):
+    """Rótulos dos dados pessoais que ainda faltam para gerar o contrato."""
+    return [
+        label
+        for field, label in REQUIRED_BEFORE_GENERATED.items()
+        if not str(doc.get(field) or "").strip()
+    ]
+
+
 class ContratoAndressa(Document):
     def validate(self):
         self._validate_values()
+        if self.status != "Rascunho":
+            missing = missing_contract_data(self)
+            if missing:
+                frappe.throw(
+                    "Complete os dados do cliente antes de gerar o contrato: "
+                    + ", ".join(missing)
+                    + "."
+                )
         self._protect_signed_contract()
         self.entry_balance = max(flt(self.entry_amount) - flt(self.entry_received), 0)
 
